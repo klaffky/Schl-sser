@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Stiftzylinder-Trainer 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 system-ui,-apple-system,sans-serif;background:#0d121b;color:#e6ebf4;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#status{padding:10px 14px;background:linear-gradient(#222c3e,#182030);border-bottom:3px solid #4a90e2;min-height:62px;display:flex;align-items:center;font-weight:600}
+#main{flex:1;display:flex;min-height:0}
+#view{flex:1;position:relative;min-width:0;min-height:0}
+#view canvas{display:block;touch-action:none}
+#pop{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:26px;font-weight:800;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;width:95%;text-shadow:0 2px 8px #000}
+#win{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:92%;max-width:460px;background:#14532dee;border:2px solid #4ade80;border-radius:12px;padding:14px;text-align:center;font-size:17px;font-weight:700;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s}
+#win.show{opacity:1;pointer-events:auto}
+#vbtn{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#vbtn button{flex:none}
+#zoom{font-size:12.5px;padding:8px 11px;opacity:.92}
+#again{padding:10px 14px;font-weight:700;background:linear-gradient(#2f9e5b,#1f7441);border-color:#4ade80}
+#again.hidden{display:none}
+#panel{width:360px;overflow-y:auto;background:#161c28;border-left:1px solid #2b3447;padding:12px}
+section{background:linear-gradient(#212b3d,#1a2232);border:1px solid #2c374d;box-shadow:0 2px 6px #0005;border-radius:10px;padding:10px;margin-bottom:10px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8fa0bd;margin-bottom:8px}
+h3{font-size:12px;margin-top:8px;color:#9cc3ff}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row+.row{margin-top:6px}
+button{flex:1;background:linear-gradient(#34415f,#27314a);box-shadow:inset 0 1px 0 #ffffff1a,0 1px 2px #0006;color:#e6ebf4;border:1px solid #3d4b6b;border-radius:8px;padding:9px 8px;font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button.on{background:linear-gradient(#3f82e6,#285fb8);border-color:#6aa8ff;font-weight:700}
+#push{background:linear-gradient(#a87a1e,#775410);border-color:#d9a437;font-weight:700;padding:14px;touch-action:none}
+input[type=range]{width:100%;height:30px;accent-color:#4a90e2}
+.info{font-size:12.5px;color:#aebbd3;margin-top:6px}
+.zones{display:flex;font-size:10px;text-align:center;border-radius:4px;overflow:hidden;color:#000;font-weight:700}
+.zones div:nth-child(1){width:26%;background:#8b98ad}.zones div:nth-child(2){width:30%;background:#4ade80}.zones div:nth-child(3){width:44%;background:#fb923c}
+label.chk{display:flex;gap:8px;align-items:center;margin-top:8px}
+.leg span{display:inline-block;margin-right:10px;font-size:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.hidden{display:none}
+#lupe{position:absolute;top:8px;right:8px;border:2px solid #6b7fa6;border-radius:10px;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;font-size:10.5px;text-align:center;text-shadow:0 1px 3px #000;padding:3px}
+#feel{position:absolute;left:8px;bottom:8px;max-width:78%;background:#0b0f17dd;border:2px solid #8b98ad;border-radius:10px;padding:6px 9px;font-weight:700;font-size:12.5px;pointer-events:none}
+#bar{height:7px;background:#2b3447;border-radius:4px;margin-top:5px;overflow:hidden}
+#bar i{display:block;height:100%;width:0}
+#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+#tools button{padding:6px 4px 7px;font-size:11.5px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:4px;border-bottom:3px solid var(--fam);min-width:0}
+#tools button svg{width:100%;height:30px}
+.fam{display:inline-block;font-size:11px;font-weight:700;color:#0d121b;background:var(--fam);border-radius:20px;padding:2px 9px;margin:4px 6px 0 0}
+.lvl{font-size:12px;color:#aebbd3}
+.pic{background:#0d1420;border:1px solid #2c374d;border-radius:8px;margin:8px 0;padding:8px}
+.pic svg{width:100%;height:58px;display:block}
+.txt ol{padding-left:20px}.txt li{margin:3px 0}
+#lex{position:fixed;inset:0;background:#0d121b;z-index:20;display:flex;flex-direction:column}
+#lex.hidden{display:none}
+#lexhead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1b2436;border-bottom:1px solid #2c374d;font-size:17px}
+#lexhead button{flex:none;padding:9px 14px}
+#lextabs{display:flex;gap:6px;padding:10px 12px 0;width:100%;max-width:760px;margin:0 auto}
+#lexbody,#lockbody{overflow-y:auto;padding:12px;flex:1;width:100%;max-width:760px;margin:0 auto}
+#lexbody details{background:#1a2232;border:1px solid #2c374d;border-left:4px solid var(--fam);border-radius:10px;margin-bottom:8px;padding:10px 12px}
+#lexbody summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:700;list-style:none}
+#lexbody summary::-webkit-details-marker{display:none}
+#lexbody summary svg{width:110px;height:32px;flex:none}
+#lockbody article{background:#1a2232;border:1px solid #2c374d;border-left:4px solid var(--c);border-radius:10px;margin-bottom:8px;padding:10px 12px}
+#lockbody .top{display:flex;gap:12px;align-items:center}
+#lockbody .top svg{width:54px;height:54px;flex:none}
+#lockbody .top b{font-size:15px}
+#lockbody .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#lockbody .chips button{flex:none;padding:9px 11px;font-size:12.5px;border-left:4px solid var(--fam)}
+#lockbody .chips button.best{background:linear-gradient(#2f9e5b,#1f7441);border-color:#4ade80;font-weight:700}
+#lockbody h2{margin:14px 0 8px}
+#lexbody .try{margin-top:10px;width:100%}
+[data-pin]{padding:9px 1px;min-width:0}
+[data-pin] small{display:block;font-size:10px;min-height:14px}
+@media(max-width:800px){
+ #main{flex-direction:column}
+ #view{flex:none;height:52vh;height:52dvh}
+ #feel{font-size:11px;padding:4px 8px;max-width:none;left:6px;right:6px;bottom:6px}
+ #panel{width:100%;flex:1;border-left:0;border-top:1px solid #2b3447}
+ #status{font-size:13px;min-height:58px;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div id="status">3D-Modell wird geladen … (Internetverbindung für Three.js nötig)</div>
+<div id="main">
+ <div id="view"><div id="pop"></div><div id="lupe"><b id="ltitle"></b><span id="ltext"></span></div><div id="feel"><span id="ftext"></span><div id="bar"><i id="fill"></i></div></div><div id="win">🔓 Trainings-Schloss erfolgreich geöffnet!</div><div id="vbtn"><button id="again" class="hidden">🔄 Neues Schloss</button><button id="zoom">🔎 Ganzes Schloss</button></div></div>
+ <div id="panel">
+  <section>
+   <h2>Spannhebel – Drehdruck <b id="tval">0 %</b></h2>
+   <input type="range" id="tension" min="0" max="100" value="0">
+   <div class="zones"><div>zu leicht</div><div>Blatt Papier</div><div>zu stark</div></div>
+   <div class="row" style="margin-top:8px"><button id="release">Spannhebel kurz lösen</button></div>
+   <div class="row"><button data-pos="bok" class="on">Unten (BoK)</button><button data-pos="tok">Oben (ToK)</button></div>
+   <div class="info" id="posinfo"></div>
+  </section>
+  <section>
+   <h2>Werkzeug</h2>
+   <div id="tools"></div>
+   <div class="row" style="margin-bottom:10px"><button id="openlex">📖 Alle Werkzeuge erklärt</button><button id="openlocks">🔐 Welches für welches Schloss?</button></div>
+   <div id="single">
+    <div class="row"><button data-pin="0" class="on">1<small></small></button><button data-pin="1">2<small></small></button><button data-pin="2">3<small></small></button><button data-pin="3">4<small></small></button><button data-pin="4">5<small></small></button><button data-pin="5">6<small></small></button><button data-pin="6">7<small></small></button></div>
+    <div class="row"><button id="scan">🔍 Alle 7 Stifte abtasten</button></div>
+    <div class="row"><button id="push">▲ Hoch (gedrückt halten)</button></div>
+    <div id="offbox" class="hidden"><div class="info">Ansatz der Spitze: <b id="offtxt"></b></div><input type="range" id="offset" min="-50" max="50" value="0"></div>
+   </div>
+   <div id="rakebox" class="hidden">
+    <div class="info">Aufwärtsdruck <b id="upval">40 %</b> (gut: 20–65)</div>
+    <input type="range" id="up" min="0" max="100" value="40">
+    <div class="row"><button id="stroke">〰️ Rake-Zug</button></div>
+    <div class="info">Oder im Schloss waagerecht hin und her ziehen.</div>
+   </div>
+   <div id="extbox" class="hidden">
+    <div class="row"><button id="extract">⬅ Schlüsselrest herausziehen</button></div>
+    <div class="info">Vorher den Drehdruck auf 0–25 % stellen.</div>
+   </div>
+  </section>
+  <section id="card"></section>
+  <section>
+   <h2>Ansicht &amp; Schloss</h2>
+   <div class="row"><button data-mode="cut" class="on">Klar</button><button data-mode="xray">Röntgen</button><button data-mode="closed">Blickdicht</button></div>
+   <div class="row"><button id="cam">Kamera zurück</button></div>
+   <div class="row"><button id="new">🔄 Neues Trainings-Schloss</button></div>
+   <label class="chk"><input type="checkbox" id="hint" checked> Lernmodus: Bindestift anzeigen</label>
+   <label class="chk"><input type="checkbox" id="colr"> Stifte farbig (Lernhilfe: blau und gold)</label>
+   <label class="chk"><input type="checkbox" id="snd" checked> Ton</label>
+  </section>
+  <section class="leg">
+   <h2>Legende</h2>
+   <span><i id="lgd" style="background:#e0b768"></i>Gehäusestift (oben)</span><span><i id="lgk" style="background:#c98f2e"></i>Kernstift (unten)</span><span><i style="background:#cfd6e4"></i>Feder</span><span><i style="background:#4ade80"></i>gesetzt</span><span><i style="background:#ef4444"></i>Overset</span><span><i style="background:#fb923c"></i>geklemmt</span><span><i style="background:#ff4fc3"></i>Scherlinie</span>
+   <div class="info">Maus oder Finger: neben den Stiften ziehen = drehen, Mausrad oder zwei Finger = zoomen. Auf einem Stift nach oben ziehen = anheben. Tasten: 1–7 wählen, ↑ anheben, Leertaste lösen.</div>
+  </section>
+ </div>
+</div>
+
+<div id="lex" class="hidden" role="dialog" aria-modal="true" aria-label="Werkzeug-Lexikon">
+ <div id="lexhead"><b>Werkzeug-Lexikon</b><button id="closelex">Schließen</button></div>
+ <div id="lextabs"><button data-tab="tools" class="on">📖 Werkzeuge</button><button data-tab="locks">🔐 Welches Schloss?</button></div>
+ <div id="lexbody"></div>
+ <div id="lockbody" class="hidden"></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const $=id=>document.getElementById(id);
+const all=s=>[...document.querySelectorAll(s)];
+const PX=[-2.4,-1.6,-.8,0,.8,1.6,2.4], NP=PX.length, RS=.8;   // x-Position der Stiftsäulen
+const YB=-1.6;                      // Unterkante Kernstift in Ruhe
+const DRV=1.2, CAP=2.6, AXIS=-1.5; // Gehäusestift-Länge, Federanschlag, Drehachse
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const approach=(v,t,s)=>v<t?Math.min(t,v+s):Math.max(t,v-s);
+
+/* ---------- Zustand ---------- */
+const S={tension:0,tool:'hook',item:3,ext:null,shard:true,pos:'bok',sel:0,offset:0,up:40,pins:[],order:[],angle:0,kick:0,
+ opened:false,openT:0,holding:false,req:0,drag:null,stroke:null,msg:null,msgT:0,time:0,mode:'cut',color:false,whole:false,popped:false,scan:null,feel:null,res:[],resKey:'',tick:0};
+
+/* ---------- Werkzeugsatz (Reihenfolge wie auf dem Foto, links nach rechts) ---------- */
+const FAM={diamond:['Diamant','#c4a0ff'],hook:['Haken','#5fd0dd'],rake:['Harke','#ffb35c'],ball:['Kugel','#8fe08f'],extract:['Auszieher','#ff8f8f'],wrench:['Spannhebel','#c9d1dc']};
+const ITEMS=[
+{k:'diamond',n:'Kleiner Halbdiamant',v:{h:.3,l:.42},tol:.17,lvl:'mittel',
+ use:'Kleine, flache Dreieckspitze für enge Schließkanäle und Stifte, die nur wenig Hub brauchen.',
+ steps:['Spannhebel mit leichtem Druck ansetzen.','Spitze flach einführen, die Schräge zeigt zu den Stiften.','Mittig unter genau einen Stift setzen.','Langsam anheben, bis es klickt. Dann zum nächsten bindenden Stift gleiten.'],
+ ok:'Ein kurzer Klick, der Kern ruckt minimal weiter.',err:'Nicht mittig angesetzt rutscht die kleine Spitze seitlich ans starre Gehäuse ab. Bei langen Wegen reicht sie oft nicht hoch genug.',
+ app:'Regler „Ansatz der Spitze“ genau auf mittig stellen. Die Toleranz ist hier kleiner als beim großen Halbdiamanten.'},
+{k:'rake',n:'Dreifach-Welle',v:'wave3',hit:[2,3],travel:4,lvl:'leicht',
+ use:'Kurze Harke mit drei Wellen. Sie bewegt zwei bis drei Stifte gleichzeitig und arbeitet sich durch das Schloss.',
+ steps:['Sehr leichten Drehdruck geben.','Bis zum hintersten Stift einführen.','Zügig herausziehen und dabei sanft nach oben drücken.','Mehrmals wiederholen und die Höhe leicht verändern.'],
+ ok:'Mehrere kleine Klicks hintereinander, der Kern dreht sich stückweise.',err:'Mit Kraft gegen die Stifte drücken. Dann verhakt sich die Welle und überdrückt Stifte.',
+ app:'Drehdruck 26–55 %, Aufwärtsdruck 20–65 %, dann „Rake-Zug“. Setzt 2–3 Stifte pro Zug.'},
+{k:'extract',n:'Schlüssel-Auszieher',v:'extract',lvl:'mittel',
+ use:'Schmale Klinge mit Widerhaken. Sie öffnet kein Schloss, sondern holt abgebrochene Schlüsselreste heraus.',
+ steps:['Kern in die Stellung drehen, in der man den Schlüssel normal abzieht. Keinen Drehdruck geben.','Klinge neben dem Schlüsselrest einschieben, Widerhaken zum Schlüsselbart.','Leicht drehen, bis der Haken in einen Einschnitt greift.','Gerade und langsam herausziehen.'],
+ ok:'Der Schlüsselrest bewegt sich mit nach vorn.',err:'Drehdruck stehen lassen: Dann klemmen die Stifte den Rest fest. Oder den Rest beim Einführen tiefer hineinschieben.',
+ app:'Im Kanal steckt ein Schlüsselrest. Drehdruck auf 0–25 % stellen und „Schlüsselrest herausziehen“ drücken.'},
+{k:'hook',n:'Kurzer Haken',v:{run:.55,w:.095},speed:.95,lvl:'mittel',
+ use:'Das Standardwerkzeug zum Setzen einzelner Stifte. Schiebt einen ausgewählten Stift gezielt nach oben.',
+ steps:['Leichten Drehdruck geben, etwa wie auf ein Blatt Papier.','Alle Stifte vorsichtig antippen: Die meisten federn weich, einer klemmt.','Den klemmenden Stift langsam anheben, bis es klickt.','Sofort nachlassen und den nächsten bindenden Stift suchen.'],
+ ok:'Der Stift rastet auf der Scherlinie ein, der Kern ruckt minimal weiter und der untere Kernstift fällt locker zurück.',err:'Overset: Der Stift wird über die Scherlinie gedrückt, der Kernstift klemmt im Gehäuse und blockiert.',
+ app:'„Alle 7 Stifte abtasten“, den Stift mit „klemmt“ wählen und „Hoch“ halten, bis „Klick!“ erscheint.'},
+{k:'ball',n:'Doppelkugel',v:'ball',hit:[0,1],travel:4.6,lvl:'Spezial',
+ use:'Zwei runde Köpfe, auch „Schneemann“ genannt. Gedacht für Plättchenschlösser, etwa an Briefkästen, Möbeln und älteren Schränken, oft auch mit Plättchen auf beiden Seiten.',
+ steps:['Leichten Drehdruck geben.','Bis ganz nach hinten einführen.','Gleichmäßig vor- und zurückziehen und dabei leicht wippen.','Bei doppelseitigen Schlössern abwechselnd nach oben und unten drücken.'],
+ ok:'Der Kern gibt nach und nach weiter nach.',err:'Im Stiftschloss verwenden: Die runden Köpfe treffen einzelne Stifte nur ungenau.',
+ app:'Hier siehst du genau das: Pro Zug setzt sie höchstens einen Stift. Nimm lieber Haken oder Harke.'},
+{k:'hook',n:'Langer Haken',v:{run:1.05,w:.085},speed:1.35,lvl:'schwer',
+ use:'Weiter gebogener Haken mit mehr Reichweite. Er kommt an hohe Stifte, vor denen ein tief hängender Stift im Weg ist.',
+ steps:['Leichten Drehdruck geben.','Unter den vorderen Stiften hindurchführen, ohne sie anzuheben.','Spitze unter den hinteren Stift setzen.','Griff nur wenig bewegen, denn die lange Spitze macht einen großen Weg daraus.'],
+ ok:'Klick am hinteren Stift, die vorderen bleiben unberührt.',err:'Zu weit drücken. Mit dem langen Haken passiert ein Overset besonders schnell.',
+ app:'Hebt schneller als der kurze Haken. Lass „Hoch“ sofort beim Klick los.'},
+{k:'rake',n:'Abgestufte Harke',v:'steps',hit:[2,4],travel:3.8,lvl:'leicht',
+ use:'Zacken, die zur Spitze hin höher werden. Sie erreicht Stifte mit unterschiedlicher Länge in einem Zug.',
+ steps:['Leichten Drehdruck geben.','Ganz einführen, Zacken zeigen zu den Stiften.','Vorsichtig wippen und dabei langsam herausziehen.','Den Winkel leicht verändern, wenn nichts mehr klickt.'],
+ ok:'Mehrere Stifte setzen sich, der Kern dreht sich spürbar weiter.',err:'Zu steil halten: Die hohen vorderen Zacken überdrücken einen Stift.',
+ app:'Drehdruck 26–55 %, Aufwärtsdruck 20–65 %. Setzt 2–4 Stifte pro Zug.'},
+{k:'rake',n:'Lange Harke',v:'long',hit:[2,4],travel:.9,lvl:'leicht',
+ use:'Fünf Wellen hintereinander. Sie bewegt fast alle Stifte gleichzeitig.',
+ steps:['Leichten Drehdruck geben.','Ganz einführen, sodass die Wellen unter den Stiften liegen.','Kurz vor- und zurückbewegen und dabei leicht wippen.','Bleiben ein oder zwei Stifte übrig, mit dem Haken fertig setzen.'],
+ ok:'Bei passendem Druck setzen sich 2–4 Stifte auf einmal.',err:'Zu viel Aufwärtsdruck: Das Werkzeug verhakt sich und drückt 1–2 Stifte ins Overset.',
+ app:'Aufwärtsdruck unter 65 % halten und „Rake-Zug“ drücken oder im Schloss hin und her ziehen.'},
+{k:'diamond',n:'Halbdiamant',v:{h:.44,l:.6},tol:.22,lvl:'mittel',
+ use:'Dreieckige Spitze für enge Stellen und einzelne Stifte. Lässt sich zur Not auch wie eine Harke ziehen.',
+ steps:['Leichten Drehdruck geben.','Spitze mittig unter den bindenden Stift setzen.','Gerade nach oben drücken, bis es klickt.','Über die Schräge zum nächsten Stift gleiten.'],
+ ok:'Der Stift rastet mit einem Klick ein und der Kern ruckt weiter.',err:'Nicht mittig angesetzt rutscht die Spitze seitlich ans starre Gehäuse ab.',
+ app:'Regler „Ansatz der Spitze“ auf mittig, dann „Hoch“ halten.'},
+{k:'hook',n:'Flachhaken',v:{run:.3,w:.105,flat:true},speed:.8,lvl:'leicht',
+ use:'Kantiger Haken mit kurzer, flacher Spitze. Der Stift liegt satt auf und rutscht nicht so leicht ab.',
+ steps:['Leichten Drehdruck geben.','Die flache Spitze gerade unter den Stift stellen.','Gleichmäßig nach oben drücken, ohne zu kippen.','Beim Klick absenken und erst dann weiterziehen, sonst hakt die Kante.'],
+ ok:'Klarer Klick und ein deutliches Gefühl, wo der Stift sitzt.',err:'Seitlich weiterziehen, bevor der Haken abgesenkt ist: Die Kante bleibt am nächsten Stift hängen.',
+ app:'Hebt am langsamsten und verzeiht deshalb am meisten. Gut für den Anfang.'},
+{k:'rake',n:'Doppelschlange',v:'snake2',hit:[1,3],travel:4.2,lvl:'leicht',
+ use:'S-förmige Harke mit zwei Bögen. Sie hebt Stifte in schnellem Wechsel an und lässt sie wieder fallen.',
+ steps:['Sehr leichten Drehdruck geben.','Bis hinten einführen.','Locker vor- und zurückbewegen, die Spitze darf auf und ab schwingen.','Nach einigen Zügen den Druck kurz lösen und neu beginnen, wenn nichts passiert.'],
+ ok:'Unregelmäßige kleine Klicks, der Kern wandert weiter.',err:'Verkrampft halten. Die Schlange braucht eine lockere Hand.',
+ app:'Setzt 1–3 Stifte pro Zug. Mehrere Züge hintereinander machen.'},
+{k:'rake',n:'Einfache Schlange',v:'snake1',hit:[1,2],travel:4.6,lvl:'leicht',
+ use:'Schlanke S-Form mit nur einem Bogen. Sie passt in enge Kanäle und kann einzelne Stifte auch gezielt anheben.',
+ steps:['Leichten Drehdruck geben.','Bis hinten einführen.','Mit kurzen Zügen harken.','Übrige Stifte mit der Spitze einzeln antippen.'],
+ ok:'Ein bis zwei Stifte setzen sich pro Durchgang.',err:'Zu schnell und zu fest ziehen: Gesetzte Stifte fallen zurück oder werden überdrückt.',
+ app:'Setzt 1–2 Stifte pro Zug, dafür gut kontrollierbar.'}
+];
+const WRENCH={k:'wrench',n:'Spannhebel',lvl:'das wichtigste Werkzeug',
+ use:'Gibt dem Kern den Drehdruck. Ohne ihn bleibt kein Stift auf der Scherlinie liegen. Du brauchst ihn zu jedem Öffnungswerkzeug, nur nicht zum Auszieher.',
+ steps:['Kurzes Ende unten (BoK) oder oben (ToK) in den Schließkanal stecken.','Mit einem Finger in Öffnungsrichtung drücken, nur so stark wie auf ein Blatt Papier.','Druck beim Arbeiten gleichmäßig halten.','Bei einem Overset kurz nachlassen, damit der Stift zurückfällt.'],
+ ok:'Genau ein Stift klemmt leicht, die anderen federn weich.',err:'Zu viel Kraft: Alle Stifte klemmen gleichzeitig und nichts lässt sich mehr bewegen.',
+ app:'Regler auf 26–55 % stellen. „Spannhebel kurz lösen“ behebt Fehler.'};
+const item=()=>ITEMS[S.item], tol=()=>item().tol??.22, single=()=>S.tool==='hook'||S.tool==='diamond';
+
+/* Umrisse: dieselben Punkte ergeben das 3D-Werkzeug und die Zeichnung im Lexikon */
+const HN=54, DN=9, RN=260, TIP=2.92;
+function hookPairs(v,x,y,sy){
+ const c=[[-4.8,sy,.13],[-4.3,sy,.12],[-3.5,sy,.1],[x-v.run-.05,sy,v.w]], ex=x-v.run;
+ for(let i=0;i<HN-4;i++){
+  const t=i/(HN-5),a=1-t, k1=v.flat?0:v.run>1?.3:.12, k2=v.flat?0:.05, W=v.flat?v.w:v.w-.03*t;
+  const bx=a*a*a*ex+3*a*a*t*(x-k1)+3*a*t*t*x+t*t*t*x, by=a*a*a*sy+3*a*a*t*sy+3*a*t*t*(sy+k2)+t*t*t*(y-.01);
+  c.push([bx,by,!v.flat&&t>.94?W*Math.sqrt(Math.max(.08,1-((t-.94)/.06)**2)):W]);
+ }
+ return strip(c);
+}
+function diaPairs(v,x,y,sy){
+ const b=y-v.h,l=v.l,th=v.h>.4?.1:.07;
+ return[[-4.8,sy+.12],[-3.6,sy+.1],[x-l-.45,sy+.09],[x-l,b+th],[x-l*.57,b+th+.02],[x-.03,y-.02],[x+.03,y-.02],[x+l*.43,b+.07],[x+l*.47,b]]
+  .map(([px,py],i)=>[px,py,px,i<1?sy-.12:i<2?sy-.1:i<3?sy-.09:i<4?b-.06:i<8?b-.06+(i-3)*.01:b-.01]);
+}
+// Zacken mit runden Mulden dazwischen; teeth = [Abstand zur Spitze, Höhe]
+function scallop(teeth,d,depth,base){
+ const n=teeth.length;
+ if(d<=teeth[0][0])return -.1+(teeth[0][1]+.1)*d/teeth[0][0];
+ for(let i=0;i<n-1;i++)if(d<=teeth[i+1][0]){const f=(d-teeth[i][0])/(teeth[i+1][0]-teeth[i][0]);return teeth[i][1]+(teeth[i+1][1]-teeth[i][1])*f-depth*Math.sin(Math.PI*f);}
+ const f=clamp((d-teeth[n-1][0])/.35,0,1); return teeth[n-1][1]+(base-teeth[n-1][1])*f;
+}
+const TEETH={wave3:[[.4,.32],[1,.24],[1.6,.24]],steps:[[.42,.36],[.86,.29],[1.3,.22],[1.74,.16]],long:[.62,1.77,2.92,4.07,5.22].map(d=>[d,.3]),snake2:[[.14,.3],[.8,.24],[1.45,.13]],snake1:[[.14,.28],[.95,.12]]};
+function longPairs(v){
+ const q=[];
+ for(let i=0;i<RN;i++){
+  const x=-4.8+(TIP+4.8)*i/(RN-1), d=TIP-x, w=.1+clamp((-3.4-x)/1.4,0,1)*.03; let hi=w,lo=-w;
+  if(v==='ball'){
+   const c=(p,r)=>Math.abs(d-p)<r?Math.sqrt(r*r-(d-p)**2):0, h=Math.max(c(.21,.21),c(.58,.25)); if(d<.8)hi=Math.max(h,d>.3?.09:.02); lo=-hi;
+  }else if(v==='extract'){
+   const f=clamp(d/5,0,1); lo=-.1; hi=d<.4?-.09+.25*d/.4:-.02+f*.14;
+  }else{
+   hi=scallop(TEETH[v],d,v==='long'?.2:v[1]==='n'?.26:.15,.1);
+   if(v[1]==='n'){const e=v==='snake2'?.75:.7;if(d<e)lo=-.1-.1*Math.sin(Math.PI*d/e)+(1-d/e)*.12;if(d<.14)lo=Math.min(lo,hi-.03);}
+   else hi=Math.max(hi,lo+.02);
+  }
+  q.push([x,Math.max(hi,lo+.015),x,lo]);
+ }
+ return q;
+}
+// Punktepaare: Mittellinie mit Breite -> obere und untere Kante
+function strip(c){return c.map(([x,y,w],i)=>{
+ const a=c[Math.max(0,i-1)],b=c[Math.min(c.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;
+ return[x-dy/l*w,y+dx/l*w,x+dy/l*w,y-dx/l*w];});}
+let svgN=0;
+function toolSVG(it){
+ const id='g'+svgN++, f=v=>(v*100).toFixed(1); let q,x1,len=3;
+ if(it.k==='wrench')return`<svg viewBox="0 0 300 70" aria-hidden="true"><path d="M20 60h42q8 0 8-8V20q0-8 8-8h150" fill="none" stroke="#8b94a3" stroke-width="9"/></svg>`;
+ if(it.k==='hook'){q=hookPairs(it.v,1,it.v.run>1?.74:.5,0);x1=1.15;}
+ else if(it.k==='diamond'){q=diaPairs(it.v,1,it.v.h-.02,0);x1=1.35;}
+ else{q=longPairs(it.v);x1=TIP+.05;len=it.v==='long'?5.9:3;}
+ const x0=x1-len, X=v=>f(Math.max(v,x0)-x0+.75), Y=v=>f(.8-v);
+ const P=[...q], pts=[...P.map(p=>X(p[0])+','+Y(p[1])),...P.reverse().map(p=>X(p[2])+','+Y(p[3]))].join(' ');
+ return`<svg viewBox="0 0 ${f(len+.8)} 112" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#98a4b6"/></linearGradient></defs><polygon points="${pts}" fill="url(#${id})"/><rect x="0" y="56" width="78" height="48" rx="7" fill="#434a57" stroke="#6b7588" stroke-width="2"/><circle cx="58" cy="80" r="7" fill="#eef2f8"/></svg>`;
+}
+
+/* ---------- Szene ---------- */
+const view=$('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,0.1,200);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.minDistance=5; controls.maxDistance=60; controls.maxPolarAngle=1.75;
+
+/* Prozedurale Texturen (Canvas) */
+function canvasTex(w,h,paint,color=true){
+ const c=document.createElement('canvas'); c.width=w; c.height=h; paint(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c); if(color)t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
+}
+const tiled=(t,r)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(r,r);return t;};
+scene.background=canvasTex(16,512,(g,w,h)=>{
+ const l=g.createLinearGradient(0,0,0,h); l.addColorStop(0,'#0c1119'); l.addColorStop(.5,'#26334a'); l.addColorStop(1,'#0d121b');
+ g.fillStyle=l; g.fillRect(0,0,w,h);
+});
+// Bürstspuren der gefrästen Flächen
+const brushed=tiled(canvasTex(512,512,(g,w,h)=>{
+ g.fillStyle='#c4c4c4'; g.fillRect(0,0,w,h);
+ for(let i=0;i<2600;i++){const v=140+Math.random()*115|0;g.fillStyle=`rgba(${v},${v},${v},.35)`;g.fillRect(Math.random()*w-60,Math.random()*h,40+Math.random()*180,1);}
+},false),.45);
+// 45°-Schraffur wie in der technischen Zeichnung (Lupe)
+const hatch=tiled(canvasTex(64,64,(g,w,h)=>{
+ g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.strokeStyle='#8a8a8a'; g.lineWidth=7;
+ for(const o of[-64,0,64]){g.beginPath();g.moveTo(o-8,72);g.lineTo(o+72,-8);g.stroke();}
+}),5);
+
+/* Studiolicht: Leuchtflächen spiegeln sich im Metall */
+{
+ const env=new THREE.Scene();
+ const lamp=(x,y,z,sx,sy,sz,c,p)=>{const m=new THREE.MeshBasicMaterial({color:c});m.color.multiplyScalar(p);const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);env.add(o);};
+ const room=new THREE.Mesh(new THREE.SphereGeometry(20,24,16),new THREE.MeshBasicMaterial({color:0x3a4558,side:THREE.BackSide})); env.add(room);
+ lamp(0,11,3,14,.3,6,0xffffff,7); lamp(-12,3,5,.3,9,4,0xdfeaff,6); lamp(12,2,5,.3,8,3,0xffe2b8,5); lamp(0,2,14,7,2,.3,0xffffff,3);
+ const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(env,.03).texture; pm.dispose();
+}
+scene.add(new THREE.HemisphereLight(0xdfe9ff,0x2a3040,.55));
+const sun=new THREE.DirectionalLight(0xfff4e4,2.3); sun.position.set(-4,10,11); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0005; sun.shadow.normalBias=.03;
+Object.assign(sun.shadow.camera,{left:-10,right:14,top:10,bottom:-12,near:1,far:45}); sun.shadow.camera.updateProjectionMatrix(); scene.add(sun);
+const rim=new THREE.DirectionalLight(0x7fb2ff,1.3); rim.position.set(6,4,-8); scene.add(rim);
+
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,metalness:.7,roughness:.34,...o});
+const metal=(c,o={})=>mat(c,{metalness:.9,roughness:.5,roughnessMap:brushed,bumpMap:brushed,bumpScale:.4,...o});
+const walls=[], edges=[];  // Bauteile, die der Ansichts-Schalter umstellt
+function wallMat(c,op,o){const m=metal(c,{side:THREE.DoubleSide,...o});m.userData.op=op;walls.push(m);return m;}
+const bodyM=wallMat(0xaab4c4,.16), plugM=wallMat(0xc4953f,.24), boreM=wallMat(0x7d8797,.1), pboreM=wallMat(0x6d4a1a,.14);
+const bodyE=new THREE.LineBasicMaterial({color:0xaebbd6,transparent:true,opacity:.7}), plugE=new THREE.LineBasicMaterial({color:0xf0cc85,transparent:true,opacity:.7});
+
+function add(parent,g,m,edge){
+ const o=new THREE.Mesh(g,m); o.castShadow=o.receiveShadow=true; parent.add(o);
+ if(edge){const l=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),edge);o.add(l);edges.push(l);}
+ return o;
+}
+function box(parent,x0,x1,y0,y1,z0,z1,m,edge){
+ const o=add(parent,new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m,edge);
+ o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); return o;
+}
+function lathe(pts,m,parent,seg=40){return add(parent,new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg),m);}
+// Rundungen glätten, Kanten über ca. 30° scharf lassen
+function smooth(g){
+ const p=g.attributes.position.array,n=g.attributes.normal.array,out=new Float32Array(n.length),map=new Map();
+ const key=i=>Math.round(p[i]*2e3)+','+Math.round(p[i+1]*2e3)+','+Math.round(p[i+2]*2e3);
+ for(let i=0;i<p.length;i+=3){const k=key(i);map.has(k)?map.get(k).push(i):map.set(k,[i]);}
+ for(const a of map.values())for(const i of a){
+  let x=0,y=0,z=0; const li=Math.hypot(n[i],n[i+1],n[i+2])||1;
+  for(const j of a){const lj=Math.hypot(n[j],n[j+1],n[j+2])||1;if((n[i]*n[j]+n[i+1]*n[j+1]+n[i+2]*n[j+2])/(li*lj)>.86){x+=n[j]/lj;y+=n[j+1]/lj;z+=n[j+2]/lj;}}
+  const l=Math.hypot(x,y,z)||1; out[i]=x/l;out[i+1]=y/l;out[i+2]=z/l;
+ }
+ g.setAttribute('normal',new THREE.BufferAttribute(out,3)); return g;
+}
+const extr=(shape,depth,seg=32)=>smooth(new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:seg}));
+
+const BR=.31, CUT=.42, XA=-3.4, XB=3.5, XF=-3.56;      // Bohrungsradius, Stegtiefe, Längen
+// Block mit sieben halb angeschnittenen Bohrungen (Grundriss x/Tiefe, nach oben extrudiert)
+function drilled(parent,x0,x1,y0,y1,m,bm,edge){
+ const s=new THREE.Shape(); s.moveTo(x0,0);
+ for(const x of PX){s.lineTo(x-BR,0);s.absarc(x,0,BR,Math.PI,0,true);}
+ s.lineTo(x1,0); s.lineTo(x1,CUT); s.lineTo(x0,CUT); s.closePath();
+ const o=add(parent,extr(s,y1-y0),m,edge); o.rotation.x=-Math.PI/2; o.position.y=y0;
+ for(const x of PX){
+  const b=add(parent,new THREE.CylinderGeometry(BR-.004,BR-.004,y1-y0-.004,40,1,true,Math.PI/2,Math.PI),bm); // glatte Bohrungswand
+  b.position.set(x,(y0+y1)/2,0); b.castShadow=false;
+ }
+}
+// Querschnitt (Tiefe/Höhe) entlang der Zylinderachse; front=true spiegelt nach vorn
+function profile(parent,shape,x0,x1,m,edge,front){
+ const o=add(parent,extr(shape,x1-x0,48),m,edge);
+ o.rotation.y=front?-Math.PI/2:Math.PI/2; o.position.x=front?x1:x0; return o;
+}
+const RB=2, RI=1.52, RP=1.48;
+function housingShape(c){          // Gehäuse: Steg oben, runder Leib, Kernbohrung
+ const s=new THREE.Shape(), a=Math.acos(c/RB), b=Math.acos(c/RI);
+ s.moveTo(c,3.05); s.lineTo(.6,3.05); s.absarc(.6,2.9,.15,Math.PI/2,0,true);
+ s.lineTo(.75,AXIS+Math.sqrt(RB*RB-.5625));
+ s.absarc(0,AXIS,RB,Math.acos(.75/RB),-a,true);
+ s.absarc(0,AXIS,RI,-b,b,false); s.closePath(); return s;
+}
+function ringShape(r1,r0,c){
+ const s=new THREE.Shape(), a=Math.acos(c/r1), b=Math.acos(c/r0);
+ s.moveTo(r1*Math.cos(a),AXIS+r1*Math.sin(a)); s.absarc(0,AXIS,r1,a,-a,true); s.absarc(0,AXIS,r0,-b,b,false); s.closePath(); return s;
+}
+function segShape(r,c){            // Kreisabschnitt des Kerns hinter den Bohrungen
+ const s=new THREE.Shape(), a=Math.acos(c/r);
+ s.moveTo(c,AXIS-r*Math.sin(a)); s.absarc(0,AXIS,r,-a,a,false); s.closePath(); return s;
+}
+
+/* Gehäuse: klarer Acrylblock wie beim echten Übungsschloss */
+const body=new THREE.Group(); scene.add(body);
+const brassM=mat(0xd9ad52,{metalness:.9,roughness:.28}), steelM=mat(0xc9d1dc,{metalness:.95,roughness:.26}), darkM=mat(0x2a303b,{metalness:.5,roughness:.55});
+const chrome=mat(0xdfe5ee,{metalness:1,roughness:.1});
+const glass=(op,o={})=>new THREE.MeshStandardMaterial({color:0xe6f1ff,metalness:0,roughness:.08,transparent:true,opacity:op,depthWrite:false,...o});
+const BX=5.7, TOP=3.3, BOT=-6.1, ZD=1.8, LEG=-5.1, LEG2=2.1;   // Blockmaße, Höhe der beiden Bügelschenkel
+const blockM=glass(.09), tubeM=glass(.13,{side:THREE.DoubleSide}), glintM=glass(.5), lineM=new THREE.LineBasicMaterial({color:0xdcebff,transparent:true,opacity:.6});
+const clear=o=>{o.castShadow=o.receiveShadow=false;return o;};
+const blockMesh=clear(box(body,XA,BX,BOT,TOP,-ZD,ZD,blockM));
+{
+ const e=.035;                                                        // polierte Kanten fangen das Licht
+ for(const y of[BOT,TOP])for(const z of[-ZD,ZD])clear(box(body,XA,BX,y-e,y+e,z-e,z+e,glintM));
+ for(const x of[XA,BX])for(const z of[-ZD,ZD])clear(box(body,x-e,x+e,BOT,TOP,z-e,z+e,glintM));
+ for(const x of[XA,BX])for(const y of[BOT,TOP])clear(box(body,x-e,x+e,y-e,y+e,-ZD,ZD,glintM));
+ const tube=(r,x0,x1,y,m=tubeM)=>{const t=clear(add(body,new THREE.CylinderGeometry(r,r,x1-x0,48,1,true),m));t.rotation.z=Math.PI/2;t.position.set((x0+x1)/2,y,0);
+  for(const x of[x0,x1]){const c=clear(add(body,new THREE.TorusGeometry(r,.018,6,48),glintM));c.rotation.y=Math.PI/2;c.position.set(x,y,0);}};
+ tube(RI+.02,XA,3.7,AXIS,glass(.07,{side:THREE.DoubleSide}));                                       // Bohrung für den Kern
+ tube(.6,-2.95,BX,LEG); tube(.6,3.55,BX,LEG2);                         // Bügelbohrungen
+ for(const x of PX){                                                  // Stiftkammern
+  const t=clear(add(body,new THREE.CylinderGeometry(BR,BR,CAP-.02,32,1,true),tubeM)); t.position.set(x,CAP/2+.01,0);
+  for(const y of[.02,CAP]){const c=clear(add(body,new THREE.TorusGeometry(BR,.014,6,32),glintM));c.rotation.x=Math.PI/2;c.position.set(x,y,0);}
+ }
+ const cavity=(x0,x1,y0,y1,z)=>{const m=clear(box(body,x0,x1,y0,y1,-z,z,glass(.05,{color:0x9fb6d6})));m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),lineM));};
+ cavity(-2.7,3.2,-4.15,-3.35,ZD);                                      // rechteckiges Fenster unter dem Kern
+ cavity(3.75,5,-4.62,1.62,1);                                          // Riegelraum
+}
+
+/* Kern (drehbar um die x-Achse) */
+const plug=new THREE.Group(); plug.position.y=AXIS; scene.add(plug);
+const inner=new THREE.Group(); inner.position.y=-AXIS; plug.add(inner); // Weltkoordinaten
+drilled(inner,XF,XB,-1.25,-.02,plugM,pboreM,plugE);
+box(inner,XF,XB,-2.96,-2.55,-CUT,0,plugM,plugE);
+box(inner,2.95,XB,-2.55,-1.25,-CUT,0,plugM,plugE);
+profile(inner,segShape(RP,CUT),XF,XB,plugM,plugE);
+for(const y of[-1.72,-2.12]){                                        // Profilrippen im Schließkanal
+ const s=new THREE.Shape(); s.moveTo(CUT,y+.1); s.lineTo(CUT-.12,y+.04); s.lineTo(CUT-.12,y-.04); s.lineTo(CUT,y-.1); s.closePath();
+ profile(inner,s,XF,2.95,plugM,plugE);
+}
+box(inner,XF-.012,XF,-.42,-.1,-CUT-.18,-CUT-.1,mat(0xffffff,{metalness:0,emissive:0xffffff,emissiveIntensity:.4})); // Drehmarkierung
+// Messingzapfen am Kernende: betätigt die beiden Riegel
+{
+ const o=lathe([[0,0],[1.1,0],[1.1,.2],[.55,.32],[.5,.36],[.5,1.02],[.45,1.08],[0,1.08]],brassM,inner,48); o.rotation.z=-Math.PI/2; o.position.set(XB,AXIS,0);
+ box(inner,XB+.55,XB+1.05,AXIS-.95,AXIS+.95,-.3,.3,brassM);
+}
+
+/* Riegel, Bügel und Federn */
+const boltA=new THREE.Group(), boltB=new THREE.Group(); scene.add(boltA,boltB);
+box(boltA,4.02,4.72,-.45,1.35,-.42,.42,brassM); box(boltA,4.14,4.6,1.35,1.74,-.3,.3,brassM);
+box(boltB,4.02,4.72,-4.35,-2.55,-.42,.42,brassM); box(boltB,4.14,4.6,-4.74,-4.35,-.3,.3,brassM);
+const shackle=new THREE.Group(); shackle.position.y=LEG; scene.add(shackle);
+{
+ const leg=(x0,y)=>{                                                   // Schenkel mit Kerbe für den Riegel
+  const X=7.2-x0,n=4.05-x0,q=[[0,0],[.42,0],[.5,.08],[.52,.12]];
+  q.push([.52,n-.02],[.52,n],[.34,n+.08],[.34,n+.6],[.52,n+.68],[.52,n+.7],[.52,X]);
+  const o=lathe(q,chrome,shackle,40); o.rotation.z=-Math.PI/2; o.position.set(x0,y-LEG,0);
+ };
+ leg(3.75,LEG2); leg(-1.05,LEG);
+ const R=(LEG2-LEG)/2, arch=add(shackle,new THREE.TorusGeometry(R,.52,24,72,Math.PI),chrome); arch.rotation.z=-Math.PI/2; arch.position.set(7.2,R,0);
+}
+
+/* Werkmatte */
+{
+ const mt=new THREE.Mesh(new THREE.PlaneGeometry(34,34),new THREE.MeshStandardMaterial({transparent:true,metalness:0,roughness:.9,map:canvasTex(1024,1024,(g,w,h)=>{
+  g.fillStyle='#22444a'; g.fillRect(0,0,w,h);
+  for(let i=0;i<=52;i++){g.fillStyle=i%4?'rgba(160,215,215,.10)':'rgba(170,230,225,.28)';const p=i*w/52;g.fillRect(p-1,0,2,h);g.fillRect(0,p-1,w,2);}
+  const r=g.createRadialGradient(w/2,h/2,w*.16,w/2,h/2,w*.5); r.addColorStop(0,'rgba(0,0,0,1)'); r.addColorStop(1,'rgba(0,0,0,0)');
+  g.globalCompositeOperation='destination-in'; g.fillStyle=r; g.fillRect(0,0,w,h);
+ })})); mt.rotation.x=-Math.PI/2; mt.position.set(2,BOT-.06,0); mt.receiveShadow=true; scene.add(mt);
+}
+
+/* Scherlinie */
+const shearM=new THREE.MeshBasicMaterial({color:0xff4fc3,toneMapped:false});
+for(let x=-3.75;x<3.4;x+=.3){const d=box(scene,x,x+.18,-.016,.016,.36,.39,shearM);d.castShadow=false;}
+{
+ const p=new THREE.Mesh(new THREE.PlaneGeometry(XB-XA,CUT+.38),new THREE.MeshBasicMaterial({color:0xff4fc3,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));
+ p.rotation.x=-Math.PI/2; p.position.set((XA+XB)/2,0,-.02); scene.add(p);
+}
+function label(text,color,x,y,w,pill=true){
+ const tex=canvasTex(512,112,(g)=>{
+  g.font='bold 52px system-ui,sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  const tw=Math.min(500,g.measureText(text).width+56);
+  if(pill){g.beginPath();g.roundRect?g.roundRect(256-tw/2,10,tw,92,46):g.rect(256-tw/2,10,tw,92);g.fillStyle='rgba(10,14,22,.82)';g.fill();g.strokeStyle=color;g.lineWidth=5;g.stroke();}
+  g.fillStyle=color; g.fillText(text,256,59);
+ });
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true,toneMapped:false}));
+ s.scale.set(w,w*112/512,1); s.position.set(x,y,.5); s.renderOrder=10; scene.add(s); return s;
+}
+label('Scherlinie','#ff8ad8',-4.7,.02,1.9);
+label('Acrylgehäuse','#d3def2',-4.55,2.3,2.1);
+label('Riegel','#ffd98a',4.37,-3.45,1.9); label('Bügelfeder','#d3def2',-1.9,-5.85,2); label('Bügel','#d3def2',7.4,LEG2,2.4);
+label('Kern','#ffd98a',-4.7,-.7,1.9);
+const tags=PX.map((x,i)=>label(String(i+1),'#ffffff',x,3.72,1.9));
+
+/* Stifte und Federn */
+const pinCache={};
+function keyPinGeo(L){             // Kernstift mit gerundeter Spitze und Fase, Ursprung an der Spitze
+ const r=.31,q=[[0,0],[.07,.006],[.12,.025],[.2,.085],[.28,.15],[.303,.18],[r,.21],[r,.225],[r,L-.065],[r,L-.05],[r-.012,L-.03],[r-.045,L-.004],[r-.06,L],[0,L]];
+ return pinCache[L]??=new THREE.LatheGeometry(q.map(p=>new THREE.Vector2(p[0],p[1])),44);
+}
+const H=DRV-.02, driverPts=[[0,0],[.26,0],[.275,.004],[.308,.03],[.32,.05],[.32,.065],[.32,H-.065],[.32,H-.05],[.308,H-.03],[.275,H-.004],[.26,H],[0,H]];
+const TURNS=8,SN=200,SM=8;
+class Spring{                      // Druckfeder mit angelegten Endwindungen, Draht bleibt beim Stauchen rund
+ constructor(x){
+  const n=(SN+1)*SM,idx=[]; this.len=0; this.g=new THREE.BufferGeometry();
+  this.p=new Float32Array(n*3); const nor=new Float32Array(n*3);
+  for(let i=0;i<=SN;i++){const a=i/SN*TURNS*2*Math.PI;for(let j=0;j<SM;j++){const f=j/SM*2*Math.PI,k=(i*SM+j)*3;
+   nor[k]=Math.cos(a)*Math.cos(f);nor[k+1]=Math.sin(f);nor[k+2]=Math.sin(a)*Math.cos(f);
+   if(i<SN){const b=i*SM+j,c=i*SM+(j+1)%SM;idx.push(b,c,b+SM,c,c+SM,b+SM);}}}
+  this.nor=nor; this.g.setAttribute('position',new THREE.BufferAttribute(this.p,3)); this.g.setAttribute('normal',new THREE.BufferAttribute(nor,3)); this.g.setIndex(idx);
+  this.mesh=add(scene,this.g,mat(0xe3e8f0,{metalness:.95,roughness:.22,side:THREE.DoubleSide})); this.mesh.position.x=x; this.mesh.frustumCulled=false;
+ }
+ set(y,len){
+  this.mesh.position.y=y; if(Math.abs(len-this.len)<1e-4)return; this.len=len;
+  const r=.034,R=.245,e=r*2.1;
+  for(let i=0;i<=SN;i++){
+   const u=i/SN*TURNS,a=u*2*Math.PI,cy=r+(u<1?u*e:u>TURNS-1?len-2*r-(TURNS-u)*e:e+(u-1)/(TURNS-2)*(len-2*r-2*e));
+   for(let j=0;j<SM;j++){const k=(i*SM+j)*3;this.p[k]=Math.cos(a)*R+this.nor[k]*r;this.p[k+1]=cy+this.nor[k+1]*r;this.p[k+2]=Math.sin(a)*R+this.nor[k+2]*r;}
+  }
+  this.g.attributes.position.needsUpdate=true;
+ }
+}
+const hitboxes=[];
+const views=PX.map((x,i)=>{
+ const dm=mat(0x2f7bff,{metalness:.65,roughness:.28}), km=mat(0xffc02e,{metalness:.75,roughness:.26});
+ const d=new THREE.Group(); d.scale.set(RS,1,RS); scene.add(d); lathe(driverPts,dm,d,44).position.y=-H/2;
+ const k=new THREE.Group(); k.scale.set(RS,1,RS); inner.add(k);
+ const kc=add(k,keyPinGeo(.7),km);
+ const hit=new THREE.Mesh(new THREE.BoxGeometry(.78,5,.8),new THREE.MeshBasicMaterial({visible:false}));
+ hit.position.set(x,.1,0); hit.userData.pin=i; scene.add(hit); hitboxes.push(hit);
+ const spring=new Spring(x); spring.mesh.scale.set(RS,1,RS);
+ return{d,k,kc,spring,dm,km};
+});
+const legSpring=new Spring(0), boltSpring=new Spring(4.37);
+legSpring.mesh.rotation.z=-Math.PI/2; legSpring.mesh.scale.set(1.95,1.4,1.95); boltSpring.mesh.scale.set(.8,1,.8); boltSpring.mesh.position.z=-.75;
+/* Lichtblitz beim Einrasten / Overset */
+const flash=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,blending:THREE.AdditiveBlending,toneMapped:false,map:canvasTex(128,128,(g)=>{
+ const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);
+})})); flash.renderOrder=9; scene.add(flash);
+let flashT=0;
+function doFlash(i,c){flashT=1;flash.position.set(PX[i],0,.45);flash.material.color.set(c);}
+
+/* Klemmstellen am bindenden Stift */
+const pinch=new THREE.Group(); scene.add(pinch); pinch.scale.x=RS;
+const pinchM=mat(0xffb020,{emissive:0xff6a00,emissiveIntensity:1});
+box(pinch,-.4,-.33,-.42,-.03,0,.16,pinchM);   // Kante des Kerns drückt
+box(pinch,.36,.43,.03,.42,0,.16,pinchM);       // Gehäusewand hält dagegen
+pinch.children.forEach(o=>o.castShadow=false);
+const pinchTag=label('⇆ klemmt','#ffc14d',0,4.2,2.1);
+
+/* Lupe: Stirnschnitt (Blick entlang der Kernachse, Spalt stark übertrieben) */
+const lScene=new THREE.Scene(); lScene.background=scene.background; lScene.environment=scene.environment;
+const lCam=new THREE.OrthographicCamera(-1.25,1.25,1.25,-1.25,.1,50); lCam.position.set(.9,.7,6); lCam.lookAt(0,0,0);
+lScene.add(new THREE.HemisphereLight(0xffffff,0x334466,1));
+const lSun=new THREE.DirectionalLight(0xffffff,2); lSun.position.set(-3,4,6); lScene.add(lSun);
+const lBody=mat(0xb4bfd0,{map:hatch,metalness:.35,roughness:.5}), lPlug=mat(0xd09a45,{map:hatch,metalness:.35,roughness:.5});
+// Schnittflächen mit der echten Rundung des Kerns
+function lPart(parent,x0,x1,r,up,m,e){
+ const s=new THREE.Shape(), y=x=>AXIS+Math.sqrt(r*r-x*x), far=up?1.7:-1.9;
+ s.moveTo(x0,far); s.lineTo(x0,y(x0)); for(let i=1;i<=16;i++){const x=x0+(x1-x0)*i/16;s.lineTo(x,y(x));} s.lineTo(x1,far); s.closePath();
+ const o=add(parent,extr(s,.4),m); o.position.z=-.4; const l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),e); o.add(l);
+}
+lPart(lScene,-1.46,-.42,1.51,true,lBody,bodyE); lPart(lScene,.42,1.46,1.51,true,lBody,bodyE);
+const lPivot=new THREE.Group(); lPivot.position.y=AXIS; lScene.add(lPivot);
+const lCore=new THREE.Group(); lCore.position.y=-AXIS; lPivot.add(lCore);
+lPart(lCore,-1.42,-.42,1.48,false,lPlug,plugE); lPart(lCore,.42,1.42,1.48,false,lPlug,plugE);
+const lDm=mat(0x2f7bff,{metalness:.6}), lKm=mat(0xffc02e), lCm=mat(0xff3b30,{emissive:0xff3b30,emissiveIntensity:.8});
+const lD=new THREE.Group(), lK=new THREE.Group(); lathe(driverPts,lDm,lD).position.y=-H/2; add(lK,keyPinGeo(.7),lKm).position.y=-.35; lScene.add(lD); lCore.add(lK);
+const dot=()=>{const o=new THREE.Mesh(new THREE.SphereGeometry(.09,14,10),lCm);lScene.add(o);return o;};
+const c1=dot(), c2=dot();
+const arrow=new THREE.Group(); lScene.add(arrow);
+box(arrow,-.3,0,-.045,.045,0,.09,mat(0xffffff));
+const head=new THREE.Mesh(new THREE.ConeGeometry(.12,.2,16),mat(0xffffff)); head.rotation.z=-Math.PI/2; head.position.set(.08,0,.04); arrow.add(head);
+function drawLupe(){
+ const i=S.sel,p=S.pins[i],z=zone();
+ const type=p.over?'over':z==='high'?'hard':p.set?'set':z==='low'?'loose':i===binding()?'bind':'soft';
+ const known=$('hint').checked||type!=='bind'||(S.feel&&S.feel.i===i);
+ const t=type==='bind'&&!known?'soft':type;
+ const off={loose:0,soft:.1,bind:.2,hard:.2,set:.2,over:.2}[t];
+ const x=t==='set'?0:off/2;
+ const jit=t==='bind'&&S.feel&&S.feel.i===i?Math.sin(S.time*60)*.008:0;
+ const bottom=p.set?Math.max(.01,p.h-p.d):clamp(p.h-p.d,-.8,.45)*.8;
+ lPivot.rotation.z=-off/1.5; lD.position.set(x+jit,bottom+H/2,0); lK.position.set(0,bottom-.37,0);
+ const touch=t==='bind'||t==='hard'||t==='over';
+ c1.visible=touch||t==='set'; c2.visible=touch;
+ c1.position.set(-.42+off,t==='set'?.02:-.06,.08); c2.position.set(.42,.07,.08);
+ lCm.color.set(t==='set'?0x4ade80:0xff3b30); lCm.emissive.set(t==='set'?0x4ade80:0xff3b30);
+ c1.scale.setScalar(t==='hard'?1.5:1); c2.scale.copy(c1.scale);
+ arrow.visible=off>0; arrow.position.set(-.55,-.6,.1);
+ const text={loose:'kein Druck: fluchtet',soft:known?'Spalt: Stift ist frei':'',bind:'eingeklemmt',hard:'hart gequetscht',set:'liegt auf der Kante',over:'Kernstift klemmt'}[t];
+ $('ltitle').textContent=`Stirnschnitt Stift ${i+1}`; $('ltext').textContent=text;
+}
+function lupeRect(){const w=view.clientWidth,h=view.clientHeight,s=Math.round(clamp(Math.min(w,h)*.29,112,190));return{w,h,s};}
+
+/* ---------- Werkzeuge ---------- */
+const steel=mat(0xe6ebf3,{metalness:.95,roughness:.2}), wm=mat(0x59606c,{metalness:.8,roughness:.38});
+// Flachstahl-Teil: Punktepaare [oben x,y, unten x,y] werden zu einem dünnen Blech verbunden
+class Blade{
+ constructor(parent,m,n){
+  this.n=n; this.p=new Float32Array(((n-1)*24+12)*3); this.g=new THREE.BufferGeometry();
+  this.g.setAttribute('position',new THREE.BufferAttribute(this.p,3));
+  this.mesh=add(parent,this.g,m); this.mesh.frustumCulled=false;
+ }
+ set(q,z0,z1,bend){
+  let k=0; const P=this.p, v=(x,y,z)=>{P[k++]=x;P[k++]=y;P[k++]=z+(bend?bend(y):0);};
+  const quad=(a,b,c,d)=>{v(...a);v(...b);v(...c);v(...a);v(...c);v(...d);};
+  const T=(i,z)=>[q[i][0],q[i][1],z], B=(i,z)=>[q[i][2],q[i][3],z];
+  for(let i=0;i<this.n-1;i++){const j=i+1;
+   quad(B(i,z1),B(j,z1),T(j,z1),T(i,z1)); quad(B(j,z0),B(i,z0),T(i,z0),T(j,z0));
+   quad(T(i,z1),T(j,z1),T(j,z0),T(i,z0)); quad(B(i,z0),B(j,z0),B(j,z1),B(i,z1));}
+  const e=this.n-1; quad(B(0,z0),B(0,z1),T(0,z1),T(0,z0)); quad(B(e,z1),B(e,z0),T(e,z0),T(e,z1));
+  this.g.attributes.position.needsUpdate=true; this.g.computeVertexNormals();
+ }
+}
+const knurl=tiled(canvasTex(64,64,(g,w,h)=>{
+ g.fillStyle='#8a909c'; g.fillRect(0,0,w,h); g.strokeStyle='#30343c'; g.lineWidth=5;
+ for(const o of[-64,-32,0,32,64])for(const d of[1,-1]){g.beginPath();g.moveTo(o,d>0?0:64);g.lineTo(o+64,d>0?64:0);g.stroke();}
+}),5);
+function makeHandle(){         // Griff mit Nieten und Rillen
+ const g=new THREE.Group(), m=mat(0x5a616e,{metalness:.1,roughness:.55,map:knurl}), s=new THREE.Shape();
+ s.moveTo(-6.25,-.27); s.lineTo(-5,-.2); s.absarc(-4.86,0,.17,-Math.PI/2,Math.PI/2,false); s.lineTo(-5,.2); s.lineTo(-6.25,.27); s.absarc(-6.25,0,.27,Math.PI/2,Math.PI*1.5,false); s.closePath();
+ add(g,new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelSize:.03,bevelThickness:.04,bevelSegments:3,curveSegments:20}),m).position.z=-.1;
+ for(const x of[-6.15,-5.05]){const r=lathe([[0,0],[.09,0],[.08,.025],[.04,.04],[0,.045]],steelM,g,20);r.rotation.x=Math.PI/2;r.position.set(x,0,.14);}
+ return g;
+}
+function makePick(diamond){
+ const g=new THREE.Group(); scene.add(g);
+ const handle=makeHandle(); g.add(handle);
+ return{g,handle,blade:new Blade(g,steel,diamond?DN:HN)};
+}
+const hook=makePick(false), diamond=makePick(true);
+function placePick(u,x,y,isD){
+ const sy=(S.pos==='bok'?-2.12:-2.34)+Math.max(0,y+1.68)*.3;
+ u.handle.position.y=sy;
+ u.blade.set((isD?diaPairs:hookPairs)(item().v,x,y,sy),-.055,.055);
+}
+// Harken, Kugel und Auszieher teilen sich eine Klinge, deren Umriss beim Auswählen wechselt
+const rake=new THREE.Group(); scene.add(rake);
+rake.add(makeHandle());
+const rakeBlade=new Blade(rake,steel,RN);
+// Abgebrochener Schlüsselrest für den Auszieher
+const shard=new THREE.Group(); inner.add(shard);
+{
+ const s=new THREE.Shape(); s.moveTo(-2.7,-2.5); s.lineTo(1.5,-2.5); s.lineTo(1.85,-2.2);
+ for(const[x,y]of[[1.6,-1.86],[1.3,-1.86],[1.05,-2.08],[.75,-2.08],[.5,-1.82],[.2,-1.82],[-.05,-2.12],[-.35,-2.12],[-.6,-1.84],[-.9,-1.84],[-1.1,-2],[-1.4,-2],[-1.6,-1.8],[-2.55,-1.8],[-2.68,-1.98],[-2.5,-2.1],[-2.75,-2.3]])s.lineTo(x,y);
+ s.closePath(); add(shard,extr(s,.1),metal(0x6d7788,{roughness:.55})).position.z=-.13;
+}
+// Spannhebel (dreht sich mit dem Kern, Arm federt unter Druck durch)
+const wrench=new THREE.Group(); inner.add(wrench);
+const wBlade=new Blade(wrench,wm,52);
+let wKey='';
+function placeWrench(){
+ const key=S.pos+S.tension; if(key===wKey)return; wKey=key;
+ const y=S.pos==='bok'?-2.42:-1.38, end=S.pos==='bok'?-.4:-2.75, bend=S.tension/100*.75, R=.26, X=-4.15;
+ const c=[[end,y,.07],[end-.06,y,.1],[X+R,y,.1]];
+ for(let i=1;i<=16;i++){const a=i/16*Math.PI/2;c.push([X+R-Math.sin(a)*R,y-R+Math.cos(a)*R,.1]);}
+ const yb=-5.55; for(let i=1;i<=16;i++)c.push([X,y-R+(yb+R-y+R)*i/16,.1]);
+ for(let i=1;i<=16;i++){const a=i/16*Math.PI/2;c.push([X-R+Math.cos(a)*R,yb+R-Math.sin(a)*R,.1]);}
+ c.push([X-1.15,yb,.1]);
+ const zf=v=>v<y-.1?-bend*((y-v)/2.6)**2:0;
+ wBlade.set(strip(c),-.31,-.19,zf);
+}
+// Drehmoment-Pfeil vor der Rosette, Farbe und Länge zeigen den Drehdruck
+const torque=new THREE.Group(); torque.position.set(-3.78,AXIS,0); torque.rotation.y=Math.PI/2; scene.add(torque);
+const torqueM=new THREE.MeshBasicMaterial({color:0x4ade80,toneMapped:false});
+const torqueArc=new THREE.Mesh(new THREE.TorusGeometry(1.85,.045,10,48,1.1),torqueM), torqueTip=new THREE.Mesh(new THREE.ConeGeometry(.13,.32,20),torqueM);
+torqueTip.position.set(1.85*Math.cos(1.16),1.85*Math.sin(1.16),0); torqueTip.rotation.z=1.16; 
+torque.add(torqueArc,torqueTip);
+
+/* ---------- Ton ---------- */
+let ac=null;
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}if(ac&&ac.state==='suspended')ac.resume();}
+function tone(f,dur,type='square',vol=.15,delay=0){
+ if(!ac||!$('snd').checked)return;
+ const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+ o.type=type; o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur);
+}
+const sClick=()=>{tone(2400,.03,'square',.25);tone(900,.07,'triangle',.3,.015);};
+const sBad=()=>tone(110,.35,'sawtooth',.2);
+addEventListener('pointerdown',audio,true); addEventListener('keydown',audio,true);
+
+let popT;
+function pop(text,color){const p=$('pop');p.textContent=text;p.style.color=color;p.style.opacity=1;clearTimeout(popT);popT=setTimeout(()=>p.style.opacity=0,1300);}
+function say(text){S.msg=text;S.msgT=2.8;}
+
+/* ---------- Mechanik ---------- */
+const zone=()=>S.tension<=25?'low':S.tension<=55?'good':'high';
+const anyOver=()=>S.pins.some(p=>p.over);
+const binding=()=>anyOver()?-1:(S.order.find(i=>!S.pins[i].set)??-1);
+const setCount=()=>S.pins.filter(p=>p.set).length;
+
+function newLock(){
+ S.popped=false; if(S.auto){S.auto=false;showWhole(false);}
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+ const old=S.order.join();
+ do{S.order=shuffle(PX.map((_,i)=>i));}while(S.order.join()===old);
+ S.pins=shuffle([.7,1,.58,.85,.75,.64,.92]).map(L=>({L,d:-YB-L,h:0,v:0,set:false,over:false}));
+ Object.assign(S,{opened:false,openT:0,angle:0,kick:0,msg:null,holding:false,drag:null,stroke:null,scan:null,feel:null,res:[]});
+ setTension(0);
+}
+function doSet(i){
+ const p=S.pins[i]; p.set=true; p.h=Math.min(p.h,p.d);
+ S.kick=.06; doFlash(i,0x4ade80); sClick(); pop('Klick!','#4ade80');
+ say(`Klick! Stift ${i+1} sitzt auf der Scherlinie, der Kern ruckt ein Stück weiter.`);
+ if(S.holding) S.req=p.d-.25; // kurze Reserve, bevor man überdrückt
+}
+function doOver(i){
+ const p=S.pins[i]; p.over=true; p.set=false; p.h=p.d+.28;
+ S.kick=-.07; doFlash(i,0xef4444); sBad(); pop('Overset!','#ef4444');
+ say('Overset! Zu hoch gedrückt – fühlt sich matschig an und blockiert den Zylinder. (Spannhebel kurz lösen)');
+}
+// Gewünschter Hub des Werkzeugs für Stift i (null = nicht berührt)
+function request(i){
+ if(!single()||i!==S.sel)return null;
+ if(S.scan)return S.scan.t<.55?S.pins[i].d*.5:null;
+ if(S.drag&&S.drag.pin===i)return S.drag.lift;
+ return S.holding?S.req:null;
+}
+const missed=()=>S.tool==='diamond'&&Math.abs(S.offset)>tol();
+let wasMiss=false;
+
+function update(dt){
+ S.time+=dt; if(S.ext)stepExtract(dt); if(S.msgT>0)S.msgT-=dt; else S.msg=null;
+ if(S.opened){S.openT+=dt;S.feel=null;return;}
+ const z=zone();
+ if(S.scan)stepScan(dt);
+ if(S.holding) S.req=clamp(S.req+dt*(item().speed??.95),0,S.pins[S.sel].d+.5);
+ const pushing=single()&&(S.holding||(S.drag&&S.drag.lift>.05)||(S.scan&&S.scan.t<.55));
+ const miss=pushing&&missed();
+ if(miss&&!wasMiss){sBad();say('Daneben gedrückt – du triffst das Metallgehäuse statt des Stifts.');}
+ wasMiss=miss;
+ const bind=z==='good'?binding():-1;
+ S.pins.forEach((p,i)=>{
+  if(z==='low'){p.set=false;p.over=false;}
+  if(z==='high')return;           // alles geklemmt
+  if(p.over){p.h=p.d+.28;return;}
+  let r=miss?null:request(i);
+  if(S.stroke&&!p.set) r=Math.abs(Math.sin(S.time*28+i*1.7))*(.15+S.up/160);
+  if(r===null){
+   if(i===bind){p.h=approach(p.h,0,dt*.8);p.v=0;}        // klemmt: sinkt zäh
+   else if(p.set){p.h=approach(p.h,0,dt*5);p.v=0;}
+   else if(p.h>0||p.v){                                 // frei: federt und prellt nach
+    p.v+=(-160*p.h-7*p.v)*dt;p.h+=p.v*dt;
+    if(p.h<0){p.h=0;p.v=Math.abs(p.v)>.6?-p.v*.45:0;if(p.v)tone(300,.05,'sine',.1);}
+   }
+   return;
+  }
+  p.v=0;
+  r=clamp(r,0,p.d+.5);
+  // bindender Stift: ruckelnder Widerstand (haften/rutschen)
+  p.h=approach(p.h,r,dt*(i===bind?(Math.sin(S.time*38)>0?1.1:.08):5));
+  if(z!=='good'||S.stroke)return;
+  if(i===bind&&!p.set&&p.h>=p.d-.04) doSet(i);
+  else if(p.h>p.d+.3) doOver(i);
+ });
+ updateFeel(dt,z,bind,pushing&&!miss);
+ if(S.stroke){S.stroke.t+=dt;if(S.stroke.t>.6){S.stroke=null;endStroke();}}
+ if(S.tension>25&&setCount()===NP){
+  S.opened=true;S.openT=0;S.holding=false;S.drag=null;if(S.mode==='closed')setMode('cut');
+  [523,659,784,1047].forEach((f,i)=>tone(f,.4,'triangle',.25,.25+i*.13));
+ }
+}
+const FEEL={
+ soft:['federt weich zurück (nicht gebunden)','#60a5fa'],
+ bind:['klemmt mit leichtem Widerstand (bindet)','#fbbf24'],
+ hard:['sitzt bombenfest – zu viel Drehdruck','#fb923c'],
+ set:['gesetzt: Kernstift wackelt locker','#4ade80'],
+ over:['matschig, blockiert (Overset)','#ef4444']};
+const SHORT={soft:'weich',bind:'klemmt',hard:'fest',set:'gesetzt',over:'Overset'};
+function updateFeel(dt,z,bind,pushing){
+ const i=S.sel,p=S.pins[i],key=[z,setCount(),anyOver()].join();
+ if(key!==S.resKey){S.resKey=key;S.res=[];}
+ const type=p.over?'over':z==='high'?'hard':p.set?'set':i===bind?'bind':'soft';
+ if(single()&&pushing){
+  const force=type==='soft'?.1+.22*clamp(p.h/p.d,0,1):type==='bind'?.62+.08*Math.sin(S.time*38):type==='set'?.06:type==='over'?.85:1;
+  S.feel={i,type,force,t:1.3};S.res[i]=type;
+  if(type==='bind'){S.tick-=dt;if(S.tick<=0){tone(170,.03,'square',.09);S.tick=.09;}}
+ }else if(S.feel){S.feel.t-=dt;S.feel.force*=Math.pow(.01,dt);if(S.feel.t<=0||!single())S.feel=null;}
+}
+function startScan(){
+ if(S.opened)return;
+ if(!single())selectTool(3);
+ S.holding=false;S.drag=null;S.res=[];S.sel=0;mark('pin',0);if(S.tool==='diamond')setOffset(0);
+ S.scan={i:0,t:0};
+}
+function stepScan(dt){
+ S.scan.t+=dt;
+ if(S.scan.t<1.15)return;
+ if(S.scan.i===NP-1){S.scan=null;say('Abtasten fertig: Vergleiche die Beschriftungen unter den Stiftnummern.');return;}
+ S.scan={i:S.scan.i+1,t:0};S.sel=S.scan.i;mark('pin',S.sel);if(S.tool==='diamond')setOffset(0);
+}
+function startStroke(){
+ if(S.opened||S.stroke)return;
+ if(zone()==='high'){sBad();say('Zu viel Kraft! Die Stifte klemmen, die Harke bewegt nichts.');return;}
+ S.stroke={t:0}; for(let i=0;i<NP;i++)tone(500+Math.random()*900,.03,'square',.06,i*.07);
+}
+function endStroke(){
+ const z=zone();
+ if(z==='low'){say('Die Stifte federn zurück – ohne Drehdruck bleibt nichts liegen.');return;}
+ if(z!=='good')return;
+ if(anyOver()){say('Ein Stift ist überdrückt und blockiert. Spannhebel kurz lösen!');return;}
+ const open=S.order.filter(i=>!S.pins[i].set);
+ if(S.up>65){
+  [...open].sort(()=>Math.random()-.5).slice(0,1+(Math.random()<.5)).forEach(doOver);
+  say('Harke verhakt! Zu viel Aufwärtsdruck – Overset.');
+ }else if(S.up<20){say('Zu wenig Aufwärtsdruck – die Harke streift die Stifte kaum.');}
+ else{
+  const[a,b]=item().hit, hit=open.slice(0,a+(Math.random()*(b-a+1)|0)); hit.forEach(doSet);
+  if(!hit.length){say('Kein Treffer: Die runden Köpfe rutschen an den Stiften vorbei. Für Stiftschlösser besser Haken oder Harke.');return;}
+  say(`Rake-Treffer: Stift ${hit.map(i=>i+1).sort().join(', ')} gesetzt.`);
+ }
+}
+function startExtract(){
+ if(S.ext)return;
+ if(!S.shard){S.shard=true;$('extract').textContent='⬅ Schlüsselrest herausziehen';say('Ein neuer Schlüsselrest steckt im Kanal.');return;}
+ if(S.opened||zone()!=='low'){sBad();say('Der Schlüsselrest klemmt: Unter Drehdruck halten die Stifte ihn fest. Erst Spannhebel lösen (0–25 %).');return;}
+ S.ext={t:0}; tone(700,.05,'triangle',.15);
+}
+function stepExtract(dt){
+ S.ext.t+=dt;
+ if(S.ext.t>2){S.ext=null;S.shard=false;sClick();pop('Schlüsselrest ist draußen!','#4ade80');say('Der Widerhaken hat gegriffen, der Schlüsselrest ist draußen.');$('extract').textContent='↺ Neuer Schlüsselrest';}
+}
+function statusText(){
+ if(S.opened)return[S.openT<3.5?'🔓 Trainings-Schloss erfolgreich geöffnet!':'🔓 Offen. Mit „Neues Schloss“ geht es weiter.','#4ade80'];
+ if(zone()==='high')return['⚠️ Zu viel Kraft! Lass den Spannhebel lockerer. Alle Stifte klemmen fest.','#fb923c'];
+ if(S.msg)return[S.msg,anyOver()||wasMiss?'#ef4444':'#4a90e2'];
+ if(S.tool==='extract')return S.shard?[S.tension>25?'Schlüsselrest klemmt unter Drehdruck. Regler auf 0–25 % stellen.':'Schlüsselrest steckt im Kanal. Kern ist entspannt – jetzt herausziehen.','#ff8f8f']:['Schließkanal ist frei.','#4ade80'];
+ if(anyOver())return['🔴 Ein Stift ist überdrückt und blockiert den Zylinder. Spannhebel kurz lösen.','#ef4444'];
+ if(zone()==='low')return[S.tension?'Zu wenig Druck: Kein Stift klemmt, angehobene Stifte federn zurück.':'Kein Drehdruck. Regle den Spannhebel auf 26–55 %.','#8b98ad'];
+ const b=binding(), n=setCount();
+ return[`Guter Druck. ${n}/${NP} gesetzt. `+($('hint').checked?`Stift ${b+1} bindet gerade – hebe ihn an.`:'Ertaste den Stift, der sich schwer bewegt.'),'#4ade80'];
+}
+
+/* ---------- Darstellung ---------- */
+function draw(dt){
+ const z=zone(), bind=z==='good'&&!S.opened?binding():-1;
+ S.pins.forEach((p,i)=>{
+  const v=views[i], bottom=YB+p.h;
+  const kg=keyPinGeo(p.L); if(v.kc.geometry!==kg)v.kc.geometry=kg;
+  v.k.position.set(PX[i],bottom,0);
+  const on=i===S.sel&&single(); tags[i].material.color.set(on?0x6fb0ff:0xffffff); tags[i].material.opacity=on?1:.75;
+  // Gehäusestift: gesetzt liegt er auf der Kante des Kerns
+  let db=p.set?Math.max(.03,p.h-p.d):p.h-p.d;
+  if(S.opened)db=.03;
+  // bindend: seitlich gegen die Wand gedrückt und leicht verkantet
+  const squeezed=i===bind&&($('hint').checked||(S.feel&&S.feel.i===i));
+  const jit=squeezed&&S.feel&&S.feel.i===i?Math.sin(S.time*60)*.012:0;
+  v.d.position.set(PX[i]+(squeezed?.05:0)+jit,db+DRV/2,squeezed?.1:0);
+  v.d.rotation.z=squeezed?-.045:0;
+  if(squeezed){pinch.position.set(PX[i],0,0);pinchTag.position.x=PX[i];}
+  v.spring.set(db+DRV-.02,Math.max(.4,CAP-db-DRV));
+  let dc=S.color?0x2f7bff:0xe0b768,kc=S.color?0xffc02e:0xc98f2e,glow=0;
+  if(p.set){dc=0x22c55e;glow=.55;}
+  if(z==='high'){dc=kc=0xfb923c;glow=.2;}
+  if(p.over){dc=kc=0xef4444;glow=.5;}
+  v.dm.color.set(dc);v.km.color.set(kc);
+  v.dm.emissive.set(dc);v.km.emissive.set(kc);
+  v.dm.emissiveIntensity=glow;v.km.emissiveIntensity=z==='high'||p.over?glow:0;
+  if(i===bind&&$('hint').checked){v.km.emissive.set(0xffb84d);v.km.emissiveIntensity=.3+.25*Math.sin(S.time*6);}
+ });
+ pinch.visible=pinchTag.visible=bind>=0&&($('hint').checked||(S.feel&&S.feel.i===bind));
+ pinchM.emissiveIntensity=.7+.4*Math.sin(S.time*7);
+ drawLupe();
+ const f=S.feel; $('feel').style.display=f?'block':'none';
+ if(f){const[txt,col]=FEEL[f.type];$('ftext').textContent=`Stift ${f.i+1}: ${txt}`;$('feel').style.borderColor=col;$('fill').style.background=col;$('fill').style.width=Math.round(f.force*100)+'%';}
+ all('[data-pin]').forEach((b,i)=>{const r=S.res[i],m=b.lastElementChild,t=r?SHORT[r]:'';if(m.textContent!==t){m.textContent=t;m.style.color=r?FEEL[r][1]:'';}});
+ $('win').classList.toggle('show',S.opened&&S.openT<3.5); $('again').classList.toggle('hidden',!S.opened||S.openT<1.8);
+ // Kerndrehung
+ const base=S.opened?Math.PI/2:z==='low'?0:setCount()*.018-(anyOver()?.03:0);
+ S.kick*=Math.pow(.02,dt);
+ S.angle=approach(S.angle,base,dt*(S.opened?(S.openT>.3?1.3:0):.6));
+ plug.rotation.x=S.angle+(S.opened?0:S.kick);
+ placeWrench();
+ const tr=S.opened?clamp((S.openT-.5)/.9,0,1):0, e=S.opened?clamp((S.openT-1.55)/.3,0,1):0, pp=1-(1-e)**3;
+ if(e>0&&!S.popped){S.popped=true;tone(180,.12,'square',.25);tone(1500,.06,'triangle',.25,.02);showWhole(true);S.auto=true;}
+ boltA.position.y=-.42*tr; boltB.position.y=.42*tr; boltSpring.set(-2.5+.42*tr,2-.84*tr);
+ shackle.position.x=2.3*pp; shackle.rotation.x=-.55*clamp((S.openT-2)/.7,0,1)*(S.opened?1:0);
+ legSpring.set(0,(1.8+2.3*pp)/1.4); legSpring.mesh.position.set(-2.9,LEG,0);
+ moveCam(dt);
+ flashT=Math.max(0,flashT-dt*1.6); flash.visible=flashT>0; flash.material.opacity=flashT*.9; flash.scale.setScalar(1.2+(1-flashT)*2.4);
+ torque.visible=S.tension>0&&!S.opened; torque.rotation.z=-.2+S.tension/100*.5; torqueM.color.set(z==='low'?0x9fb0c8:z==='good'?0x4ade80:0xfb923c);
+ // Werkzeuge
+ hook.g.visible=S.tool==='hook'; diamond.g.visible=S.tool==='diamond'; rake.visible=S.tool==='rake'||S.tool==='extract'; wrench.visible=!(S.tool==='extract'&&S.tension<1); shard.visible=S.tool==='extract'&&S.shard&&!S.opened;
+ const out=S.opened?-Math.min(S.openT*6,7):0;
+ hook.g.position.x=diamond.g.position.x=out;
+ const p=S.pins[S.sel], pushing=S.holding||S.drag||(S.scan&&S.scan.t<.55);
+ let x=PX[S.sel], y=YB-.04;
+ if(pushing){
+  y=YB+(S.drag?S.drag.lift:S.scan?p.d*.5:S.req);
+  if(!missed()) y=Math.min(y,YB+p.h);
+  y=clamp(y,YB-.04,missed()?-1.25:0);
+ }
+ if(S.tool==='diamond')x+=S.offset;
+ if(single())placePick(S.tool==='hook'?hook:diamond,x,y,S.tool==='diamond');
+ const st=S.stroke?S.stroke.t:0;
+ if(S.tool==='extract'){
+  const e=S.ext?S.ext.t:0, pull=e<.7?0:-7*((e-.7)/1.3)**2, wig=e>0&&e<.7?Math.sin(e*27)*.05:0;
+  shard.position.x=pull; rake.position.set(out-2.55+pull,-1.98+wig,.09); rake.rotation.x=0;
+ }else{
+  const R=item().travel??.9, cyc=R>2?1:2;
+  rake.position.set(out+(S.stroke?-(1-Math.cos(Math.min(st/.6,1)*cyc*2*Math.PI))/2*R:S.drag?S.drag.dx:0),
+   (S.pos==='bok'?-2.1:-2.22)+(S.stroke?S.up/100*.3:0),0);
+ }
+}
+
+/* ---------- Bedienung ---------- */
+function itemHTML(it,nr){
+ const[f,c]=FAM[it.k];
+ return`<div class="txt" style="--fam:${c}"><div class="pic">${toolSVG(it)}</div><span class="fam">${f}</span><span class="lvl">Schwierigkeit: ${it.lvl}</span>
+ <h3>Wofür</h3>${it.use}<h3>So benutzt du es</h3><ol>${it.steps.map(x=>`<li>${x}</li>`).join('')}</ol><h3>Woran man Erfolg merkt</h3>${it.ok}<h3>Typischer Fehler</h3>${it.err}<h3>Hier im Trainer</h3>${it.app}</div>`;
+}
+$('tools').innerHTML=ITEMS.map((it,i)=>`<button data-tool="${i}" style="--fam:${FAM[it.k][1]}">${toolSVG(it)}<span>${i+1}. ${it.n}</span></button>`).join('');
+// Schlossarten: best = erste Wahl, also = geht auch (Nummern ab 1 wie auf dem Foto)
+const face=(hole,extra='')=>`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#aab4c4"/><circle cx="30" cy="30" r="19" fill="#c9963f"/>${extra}<g fill="#141a24" stroke="#141a24">${hole}</g></svg>`;
+const ZIG='<path d="M27 15h5v8l4 4-4 4 3 4-3 3v7h-5v-9l-3-3 3-4z"/>';
+const LOCKS=[
+{n:'Einfaches Stiftschloss',c:'#4ade80',s:face(ZIG),see:'Gezackter Schlüssel, im Kanal siehst du kleine runde Stifte. Zum Beispiel dein durchsichtiges Übungsschloss mit 7 Stiften und einfache Vorhängeschlösser.',best:[8,4],also:[7,2,10],how:'Erst mit der langen Harke ein paar Stifte setzen, den Rest mit dem kurzen Haken einzeln.'},
+{n:'Stiftschloss mit sehr ungleichen Stiften',c:'#4ade80',s:face(ZIG),see:'Der Schlüssel hat tiefe und flache Einschnitte direkt nebeneinander. Harken bleiben hier oft erfolglos.',best:[6],also:[4,7],how:'Mit dem langen Haken unter dem tiefen Stift hindurch an den hohen dahinter.'},
+{n:'Stiftschloss mit engem Schließkanal',c:'#fbbf24',s:face('<path d="M28 14h3v9l5 3-5 3 0 4-5 3 5 3v7h-3v-6l-4-4 4-3v-4l-3-3 3-2z"/>'),see:'Schmaler, stark verwinkelter Schlitz. Dicke Werkzeuge klemmen schon beim Einführen.',best:[1],also:[9,12],how:'Spannhebel oben ansetzen (ToK), dann bleibt unten mehr Platz.'},
+{n:'Stiftschloss mit Sicherheitsstiften',c:'#fb923c',s:face(ZIG,'<path d="M30 3v9M22 5v8M38 5v8" stroke="#3b82f6" stroke-width="4"/>'),see:'Von außen kaum zu erkennen. Typisch: Der Kern dreht sich ein Stück und bleibt dann hängen.',best:[4,10],also:[6],how:'Einzelstift-Arbeit mit sehr leichtem Drehdruck. Harken helfen hier selten. Das ist etwas für Fortgeschrittene.'},
+{n:'Plättchenschloss, einseitig',c:'#4ade80',s:face('<rect x="27" y="15" width="6" height="30" rx="1"/>','<path d="M20 22h20M20 28h20M20 34h20" stroke="#8a6416" stroke-width="2"/>'),see:'Flache Metallplättchen statt runder Stifte. Oft an Briefkästen, Schreibtischen und Geldkassetten.',best:[11,5],also:[12,2],how:'Wenig Drehdruck und locker vor- und zurückziehen.'},
+{n:'Plättchenschloss, doppelseitig',c:'#fbbf24',s:face('<rect x="27" y="13" width="6" height="34" rx="1"/>','<path d="M20 20h20M20 26h20M20 34h20M20 40h20" stroke="#8a6416" stroke-width="2"/>'),see:'Der Schlüssel ist oben und unten eingeschnitten, die Plättchen kommen von beiden Seiten.',best:[5],also:[11],how:'Die Doppelkugel berührt beide Seiten. Der Spannhebel darf die Mitte nicht versperren.'},
+{n:'Abgebrochener Schlüssel im Schloss',c:'#ff8f8f',s:face(ZIG,'<path d="M28 20h5v20h-5z" fill="#eef2f8"/>'),see:'Der Rest steckt sichtbar im Kanal.',best:[3],also:[],how:'Kein Drehdruck. Der Kern muss in der Stellung stehen, in der man den Schlüssel sonst abzieht.'}
+];
+const NOLOCK=[
+['Zimmertür mit Buntbartschloss','Großes, einfaches Schlüsselloch. Braucht einen stabilen, abgewinkelten Dietrich. Die dünnen Werkzeuge würden verbiegen.'],
+['Schloss mit Bohrmuldenschlüssel','Flacher Schlüssel mit runden Vertiefungen, häufig an Wohnungstüren. Der Kanal liegt oft quer, das braucht Spezialwerkzeug.'],
+['Scheibenschloss','Drehscheiben statt Stifte, oft an guten Fahrrad- und Motorradschlössern. Haken und Harken finden hier nichts zum Anheben.'],
+['Rundschloss','Ringförmiges Schlüsselloch, etwa an Automaten. Braucht ein rundes Spezialwerkzeug.'],
+['Zahlenschloss','Hat keinen Schließkanal, also passt keines dieser Werkzeuge.']];
+const chip=(n,b)=>`<button class="${b?'best':''}" data-try="${n-1}" style="--fam:${FAM[ITEMS[n-1].k][1]}">${n}. ${ITEMS[n-1].n}</button>`;
+$('lockbody').innerHTML='<p class="info" style="margin:0 0 10px">Grün ist die erste Wahl. Tippe ein Werkzeug an, um es im Trainingsschloss auszuprobieren. Der Spannhebel gehört immer dazu, außer beim abgebrochenen Schlüssel.</p>'
+ +LOCKS.map(l=>`<article class="txt" style="--c:${l.c}"><div class="top">${l.s}<b>${l.n}</b></div><h3>Woran du es erkennst</h3>${l.see}<h3>Passende Werkzeuge</h3><div class="chips">${l.best.map(n=>chip(n,1)).join('')}${l.also.map(n=>chip(n)).join('')}</div><h3>So gehst du vor</h3>${l.how}</article>`).join('')
+ +'<h2>Dafür passt dieser Satz nicht</h2>'+NOLOCK.map(([n,t])=>`<article class="txt" style="--c:#6b7588"><b>${n}</b><br>${t}</article>`).join('')
+ +'<p class="info">Faustregeln, je nach Hersteller gibt es Ausnahmen. Übe nur an eigenen Schlössern oder mit Erlaubnis.</p>';
+$('lexbody').innerHTML='<p class="info" style="margin:0 0 10px">Nummern wie auf deinem Foto, von links nach rechts. Tippe ein Werkzeug an.</p>'
+ +[WRENCH,...ITEMS].map((it,i)=>`<details style="--fam:${FAM[it.k][1]}"><summary>${toolSVG(it)}<span>${i?i+'. ':''}${it.n}</span></summary>${itemHTML(it)}${i?`<button class="try" data-try="${i-1}">Im Schloss ausprobieren</button>`:''}</details>`).join('')
+ +'<p class="info">Übe nur an eigenen Schlössern oder mit Erlaubnis des Besitzers, und nicht an Schlössern, die täglich gebraucht werden: Sie können dabei beschädigt werden.</p>';
+const POS={bok:'Unten im Schließkanal: Gute Auflagefläche für den Taster, aber weniger Platz im Kanal.',tok:'Oben im Schließkanal vor Stift 1: Lässt unten maximal viel Platz für den Taster.'};
+function mark(attr,val){all(`[data-${attr}]`).forEach(b=>b.classList.toggle('on',b.dataset[attr]===String(val)));}
+function setOffset(v){
+ S.offset=clamp(v,-.5,.5); $('offset').value=Math.round(S.offset*100);
+ $('offtxt').textContent=Math.abs(S.offset)<=tol()?'mittig ✓':S.offset<0?'zu weit links':'zu weit rechts';
+}
+function selectPin(i){S.scan=null;if(S.sel!==i){S.holding=false;S.sel=i;if(S.tool==='diamond')setOffset(Math.random()*.9-.45);}mark('pin',i);}
+function selectTool(n){
+ const it=ITEMS[n], t=it.k==='ball'?'rake':it.k;
+ S.item=n;S.ext=null;S.tool=t;S.scan=null;S.holding=false;S.drag=null;S.stroke=null;mark('tool',n);
+ $('single').classList.toggle('hidden',!single()); $('extbox').classList.toggle('hidden',t!=='extract');
+ if(!single())rakeBlade.set(longPairs(it.v),-.055,.055);
+ $('rakebox').classList.toggle('hidden',t!=='rake');
+ $('offbox').classList.toggle('hidden',t!=='diamond');
+ if(t==='diamond')setOffset(.35);
+ $('card').innerHTML=`<h2>Lexikon</h2><b>${n+1}. ${it.n}</b>${itemHTML(it)}`;
+}
+function setPos(p){S.pos=p;mark('pos',p);$('posinfo').textContent=POS[p];}
+function setTension(v){S.tension=+v;$('tension').value=v;$('tval').textContent=v+' %';}
+function setMode(m){
+ S.mode=m; mark('mode',m); const x=m==='xray', c=m==='closed';
+ walls.forEach(w=>{w.opacity=x?w.userData.op:1;w.transparent=x;w.depthWrite=!x;w.needsUpdate=true;});
+ edges.forEach(e=>e.visible=x);
+ inner.traverse(o=>{if(o.isMesh&&walls.includes(o.material))o.castShadow=!x;});
+ blockM.opacity=c?1:.09; blockM.transparent=!c; blockM.depthWrite=c; blockM.color.set(c?0x8fa3bd:0xe6f1ff); blockM.roughness=c?.4:.08; blockM.needsUpdate=true;
+}
+let relTimer=null;
+function release(){
+ if(S.opened)return;
+ S.scan=null;
+ const old=relTimer?relTimer.old:S.tension; if(relTimer)clearTimeout(relTimer.id);
+ setTension(0); say('Spannhebel gelöst – alle Stifte fallen zurück.');
+ relTimer={old,id:setTimeout(()=>{setTension(old);relTimer=null;},900)};
+}
+$('tension').oninput=e=>{if(relTimer){clearTimeout(relTimer.id);relTimer=null;}setTension(e.target.value);};
+$('release').onclick=release;
+all('[data-pos]').forEach(b=>b.onclick=()=>setPos(b.dataset.pos));
+all('[data-tool]').forEach(b=>b.onclick=()=>selectTool(+b.dataset.tool));
+all('[data-pin]').forEach(b=>b.onclick=()=>selectPin(+b.dataset.pin));
+function hold(on){if(on)S.scan=null;if(on&&!S.holding&&!S.opened){S.holding=true;S.req=S.pins[S.sel].h;}else if(!on)S.holding=false;}
+$('push').onpointerdown=e=>{e.preventDefault();$('push').setPointerCapture(e.pointerId);hold(true);};
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('push').addEventListener(n,()=>hold(false)));
+$('push').oncontextmenu=e=>e.preventDefault();
+$('offset').oninput=e=>setOffset(e.target.value/100);
+$('up').oninput=e=>{S.up=+e.target.value;$('upval').textContent=S.up+' %';};
+$('stroke').onclick=startStroke;
+$('extract').onclick=startExtract;
+const tab=t=>{mark('tab',t);$('lexbody').classList.toggle('hidden',t!=='tools');$('lockbody').classList.toggle('hidden',t!=='locks');};
+all('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+const lex=on=>{$('lex').classList.toggle('hidden',!on);if(on)$('closelex').focus();};
+$('openlex').onclick=()=>{tab('tools');lex(true);}; $('openlocks').onclick=()=>{tab('locks');lex(true);}; $('closelex').onclick=()=>lex(false);
+all('[data-try]').forEach(b=>b.onclick=()=>{selectTool(+b.dataset.try);lex(false);$('tools').scrollIntoView({block:'nearest'});});
+all('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('new').onclick=$('again').onclick=newLock;
+$('win').onclick=()=>{S.openT=Math.max(S.openT,3.5);};
+$('scan').onclick=startScan;
+$('colr').onchange=e=>{S.color=e.target.checked;$('lgd').style.background=S.color?'#2f7bff':'#e0b768';$('lgk').style.background=S.color?'#ffc02e':'#c98f2e';};
+$('zoom').onclick=()=>showWhole(!S.whole);
+addEventListener('keydown',e=>{
+ if(!$('lex').classList.contains('hidden')){if(e.key==='Escape')lex(false);return;}
+ if(e.key>='1'&&e.key<=String(NP))selectPin(+e.key-1);
+ else if(e.key==='ArrowUp'){e.preventDefault();if(!single()){if(!e.repeat)S.tool==='rake'?startStroke():startExtract();}else hold(true);}
+ else if(e.key===' '){e.preventDefault();if(!e.repeat)release();}
+});
+addEventListener('keyup',e=>{if(e.key==='ArrowUp')hold(false);});
+
+// Ziehen auf den Stiften
+const ray=new THREE.Raycaster(), plane=new THREE.Plane(new THREE.Vector3(0,0,1),0), ptr=new THREE.Vector2(), hitP=new THREE.Vector3();
+const cv=renderer.domElement;
+function aim(e){const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);return ray.ray.intersectPlane(plane,hitP);}
+// Capture-Phase, damit OrbitControls beim Treffer nicht mitdreht
+view.addEventListener('pointerdown',e=>{
+ if(e.target!==cv||S.opened||S.tool==='extract'||!e.isPrimary||e.button!==0)return;
+ if(!aim(e))return;
+ const h=ray.intersectObjects(hitboxes)[0]; if(!h)return;
+ controls.enabled=false; cv.setPointerCapture(e.pointerId);
+ const i=h.object.userData.pin;
+ if(S.tool!=='rake'){
+  selectPin(i);
+  if(S.tool==='diamond')setOffset(hitP.x-PX[i]);
+ }
+ S.drag={id:e.pointerId,pin:i,y:hitP.y,x:hitP.x,lastX:hitP.x,travel:0,dx:0,lift:0,start:S.pins[i].h};
+},true);
+cv.addEventListener('pointermove',e=>{
+ const d=S.drag; if(!d||e.pointerId!==d.id||!aim(e))return;
+ if(S.tool==='rake'){
+  d.travel+=Math.abs(hitP.x-d.lastX); d.lastX=hitP.x; d.dx=clamp(hitP.x-d.x,-.8,.8);
+  if(d.travel>2.5){d.travel=0;startStroke();}
+ }else{
+  d.lift=Math.max(0,d.start+hitP.y-d.y);
+  if(S.tool==='diamond')setOffset(hitP.x-PX[d.pin]);
+ }
+});
+const endDrag=e=>{if(S.drag&&e.pointerId!==S.drag.id)return;S.drag=null;controls.enabled=true;};
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>cv.addEventListener(n,endDrag));
+
+let goal=null;
+function camGoal(){
+ const a=camera.aspect, t=Math.tan(camera.fov*Math.PI/360), {h,s}=lupeRect(); let hh,x,y;
+ if(S.whole){hh=Math.max(6.8,10.4/a);x=3.7;y=-1.1;}
+ else{hh=Math.max(5.9,5.95/a);x=-.35;y=-1.15; if(a<1.1){y=4.5+(s+12)*2*hh/h-hh;}else x=.6;}   // Hochformat: Schloss unter die Lupe setzen
+ const d=hh/t; return{t:[x,y,0],p:[x-d*.1,y+d*.09,d*.99]};
+}
+function resetCam(){const g=camGoal();goal=null;controls.target.set(...g.t);camera.position.set(...g.p);controls.update();}
+function showWhole(on){S.whole=on;$('zoom').textContent=on?'🔎 Nur Stifte':'🔎 Ganzes Schloss';goal=camGoal();}
+function moveCam(dt){
+ if(!goal)return; const k=1-Math.pow(.02,dt); let far=0;
+ ['x','y','z'].forEach((c,i)=>{for(const[v,g]of[[controls.target,goal.t[i]],[camera.position,goal.p[i]]]){const d=g-v[c];v[c]+=d*k;far=Math.max(far,Math.abs(d));}});
+ if(far<.01)goal=null;
+}
+cv.addEventListener('pointerdown',()=>{goal=null;}); cv.addEventListener('wheel',()=>{goal=null;},{passive:true});
+$('cam').onclick=resetCam;
+let first=true;
+new ResizeObserver(()=>{
+ const w=view.clientWidth,h=view.clientHeight; if(!w||!h)return;
+ renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix();
+ if(first){resetCam();first=false;}
+}).observe(view);
+
+newLock(); selectTool(3); setPos('bok'); setMode('cut');
+let last=performance.now(), shown='';
+renderer.setAnimationLoop(now=>{
+ const dt=clamp((now-last)/1000,0,.05); last=now;
+ update(dt); draw(dt); controls.update(); renderer.render(scene,camera);
+ const{w,h,s}=lupeRect(), el=$('lupe');
+ el.style.display=S.opened?'none':'flex'; el.style.width=el.style.height=s+'px';
+ if(!S.opened){
+  renderer.setScissorTest(true); renderer.shadowMap.autoUpdate=false; renderer.setScissor(w-s-8,h-s-8,s,s); renderer.setViewport(w-s-8,h-s-8,s,s);
+  renderer.render(lScene,lCam);
+  renderer.setScissorTest(false); renderer.shadowMap.autoUpdate=true; renderer.setViewport(0,0,w,h);
+ }
+ const[t,c]=statusText();
+ if(t+c!==shown){shown=t+c;$('status').textContent=t;$('status').style.borderBottomColor=c;}
+});
+window.__trainer={S,update,draw,newLock,setTension,selectPin,selectTool,hold,startStroke,release,startScan,startExtract,ITEMS,setMode,setPos,camera,controls};
+</script>
+</body>
+</html>

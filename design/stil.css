@@ -1,0 +1,26 @@
+*{box-sizing:border-box}#ui{position:fixed;inset:0;overflow:hidden}header{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:14px 16px}.titel{flex:1;display:flex;flex-direction:column}.rund{border:0;background:none;color:inherit;padding:0;width:44px;height:44px;display:grid;place-items:center}.ico{width:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}svg text{text-anchor:middle}
+/* A: Nachtwerkstatt */
+[data-v=a] #ui{font-family:Grenze,serif;color:#f4e3bd}
+[data-v=a] #ui::before{content:"";position:absolute;inset:0;background:linear-gradient(#0a0604cc,transparent 110px),radial-gradient(120% 75% at 50% 38%,transparent 55%,#080402b0)}
+[data-v=a] .titel b{font:600 31px/1 "Grenze Gotisch";letter-spacing:.01em}[data-v=a] .titel span{font-size:16px;color:#d8bf8f}
+[data-v=a] .uhr{font:600 27px/1 Grenze;font-variant-numeric:tabular-nums}
+[data-v=a] .links{position:absolute;left:8px;bottom:118px;width:178px}[data-v=a] .rechts{position:absolute;right:12px;bottom:122px;width:158px}
+[data-v=a] .links svg,[data-v=a] .rechts svg{width:100%;display:block;filter:drop-shadow(0 10px 14px #000a)}
+.zahl{font:700 31px Grenze;fill:#2b1804}[data-v=a] .zone{font:600 17px Grenze;fill:#c3da8c}[data-v=a] .nr{font:600 14px Grenze;fill:#cdb283}[data-v=a] .nr.an{fill:#ffc870}
+[data-v=a] .fahne{position:absolute;transform:translate(-50%,-100%);font-weight:700;font-size:18px;line-height:1;color:#2b1804;background:linear-gradient(#f7d98f,#c48d3c);padding:4px 11px 6px;border-radius:3px;box-shadow:0 4px 12px #000a}
+[data-v=a] .fahne::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:13px;background:#e9bd66}
+[data-v=a] .schild{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:10px;font:600 21px/1 "Grenze Gotisch";color:#2b1804;background:linear-gradient(100deg,#a87431,#f3d793 40%,#c08a3c 75%,#8a5b22);padding:7px 11px 9px;border-radius:4px;box-shadow:0 5px 14px #000b,inset 0 1px #fff6}
+.schild i{width:7px;height:7px;border-radius:50%;background:#5b3a12;box-shadow:inset 0 1px 2px #000}
+/* B: Prüfstand */
+[data-v=b] #ui{font-family:"Barlow Semi Condensed",sans-serif;color:#eef1ef}
+[data-v=b] #ui::before{content:"";position:absolute;inset:0;background:linear-gradient(#0a0d0ff5 45px,transparent 120px),linear-gradient(transparent 72%,#0a0d0fe6 93%)}
+[data-v=b] .titel b{font:800 42px/.88 "Big Shoulders Display"}[data-v=b] .titel span{font-weight:500;font-size:15px;margin-top:5px;color:#b9c4c6}
+[data-v=b] .uhr{font:800 42px/.88 "Big Shoulders Display";color:#e0b058;align-self:flex-start;font-variant-numeric:tabular-nums}[data-v=b] .rund{align-self:flex-start;margin:-4px -8px 0 0}
+[data-v=b] .links{position:absolute;left:0;bottom:86px;width:172px}[data-v=b] .rechts{position:absolute;right:0;bottom:86px;width:152px}[data-v=b] .links svg,[data-v=b] .rechts svg{display:block;width:100%}
+.gross{font:800 66px "Big Shoulders Display";fill:#fff}[data-v=b] .bogen text{text-anchor:start}[data-v=b] .zone{font:600 17px "Barlow Semi Condensed";fill:#a9c46c}[data-v=b] .nr{font:800 15px "Big Shoulders Display";fill:#9fabad}[data-v=b] .nr.an{fill:#e0b058}
+.pin{position:absolute;transform:translate(-50%,-50%);font:800 21px/1 "Big Shoulders Display";color:#dfe6e6;opacity:.75}.pin.sitzt{color:#bfdc7c;opacity:1}.pin.klemmt{color:#0f1214;background:#e0b058;padding:2px 7px 3px;opacity:1}
+[data-v=b] .fahne{position:absolute;transform:translate(-50%,-50%);font:800 21px/1 "Big Shoulders Display";color:#0f1214;background:#e0b058;padding:3px 9px 5px}
+nav{position:absolute;inset:auto 0 0;height:86px;background:#0b0f11;border-top:2px solid #e0b058;display:flex;justify-content:center;overflow:hidden}
+.w{flex:0 0 172px;padding:9px 14px 0;color:#8c989a;text-align:center;font-weight:500;font-size:14px}.wz{display:block;width:100%;height:40px;margin-bottom:2px}.wz polygon{fill:#7f8b8e}.w.an{color:#fff;font:800 20px/1 "Big Shoulders Display"}.w.an .wz polygon{fill:#e0b058}
+@media(min-width:900px){header{padding:26px 34px}[data-v=a] .titel b{font-size:44px}[data-v=a] .links{left:28px;bottom:26px;width:230px}[data-v=a] .rechts{right:28px;bottom:26px;width:210px}[data-v=a] .schild{bottom:18px;font-size:25px}
+[data-v=b] .titel b,[data-v=b] .uhr{font-size:64px}[data-v=b] .links{width:240px;bottom:0}[data-v=b] .rechts{width:214px;bottom:0}nav{left:300px!important;right:300px!important;height:84px}.w{flex-basis:200px}}
