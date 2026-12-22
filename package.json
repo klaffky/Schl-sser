@@ -1,1 +1,24 @@
-{"name":"stiftschloss-trainer","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","test":"vitest run"},"dependencies":{"three":"^0.188.0"},"devDependencies":{"@fontsource/barlow-semi-condensed":"^5.3.1","@fontsource/big-shoulders-display":"^5.3.1","@fontsource/grenze":"^5.3.1","@fontsource/grenze-gotisch":"^5.3.1","@types/three":"^0.188.0","typescript":"^7.1.2","vite":"^8.4.5","vite-plugin-singlefile":"^2.3.4","vitest":"^5.1.2"}}
+{
+  "name": "stiftschloss-trainer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "bedienung": "node test/bedienung.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}

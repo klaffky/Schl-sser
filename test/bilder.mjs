@@ -1,4 +1,4 @@
-// Bildschirmfotos und Bedienprobe: node test/bilder.mjs <Ordner> <Name> [handy|desktop] — liest dist/index.html direkt von der Platte (offline)
+// Hilfen für Prüfungen im Browser. Öffnet dist/index.html direkt von der Platte, ohne Netz.
 import {createRequire} from 'module';import {pathToFileURL} from 'url';import path from 'path';const {chromium}=createRequire('/')('playwright');
 export const url=pathToFileURL(path.resolve('dist/index.html')).href;
 export async function oeffne(art='handy',o={}){const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),desk=art==='desktop';

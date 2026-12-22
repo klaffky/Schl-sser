@@ -30,7 +30,7 @@ export class Griff{
   this.el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=(x-e.clientX)/mass(),dy=(y-e.clientY)/mass(),raster=126/(s.s.n-1);
    if(s.einzel){if(!achse&&Math.hypot(dx,dy)>5)achse=Math.abs(dy)>Math.abs(dx)?'tief':'hub';
     if(achse==='tief'){s.setzeTiefe(t0+dy/raster);if(dx>14&&Math.abs(dx)>Math.abs(dy)*1.3||(dx>22&&Math.abs(e.movementX)>Math.abs(e.movementY)*2)){achse='hub';x=e.clientX;}}
-    else if(achse==='hub'){const h=dx/72*s.hubMass;s.hebe(h>0?h:0);if(dx<2&&Math.abs(dy)>12){s.hebe(null);achse='tief';t0=s.tiefe;y=e.clientY;}}}
+    else if(achse==='hub'){const h=dx/62*s.hubMass;s.hebe(h>0?h:0);if(dx<2&&Math.abs(dy)>12){s.hebe(null);achse='tief';t0=s.tiefe;y=e.clientY;}}}
    else if(s.harke){s.setzeTiefe(t0+dy/raster);s.hoch=klemm(h0+dx*1.1,0,100);this.weg+=Math.abs(e.clientY-this.zuletzt)/mass();this.zuletzt=e.clientY;if(this.weg>95){this.weg=0;s.zug();}}
    else if(dy<-26){id=-1;this.el.classList.remove('an');s.ziehe();}});
   for(const n of['pointerup','pointercancel','lostpointercapture']as const)this.el.addEventListener(n,e=>{if(e.pointerId!==id)return;id=-1;this.el.classList.remove('an');if(++this.mal>3)this.el.classList.add('kennt');s.hebe(null);if(s.w.k==='hook')s.setzeTiefe(Math.round(s.tiefe));});}
@@ -40,7 +40,7 @@ export class Griff{
   else if(a==='harke')svg.innerHTML=kopf+`<path d="M44 156H76" class="hz schl"/><path d="M78 156H126" class="hz gut"/><path d="M128 156H150" class="hz matt"/><path d="M146 146V28" class="schiene"/><path d="M140 38l6-10 6 10M140 136l6 10 6-10" class="schiene" fill="none"/>`+kn('M-5-6l5-5 5 5M-5 6l5 5 5-5');
   else svg.innerHTML=kopf+'<path d="M112 40V146" class="schiene"/><path d="M103 134l9 12 9-12" class="schiene" fill="none"/>'+kn('M-6-2l6 7 6-7');
   text(this.hin,a==='einzel'?'schieben · heben':a==='harke'?'auf und ab ziehen':'nach unten ziehen');this.knopf=$('.kn',this.el);}
- zeichne(){this.bau();const s=this.s;let x=114,y=100;if(s.einzel){y=this.y(klemm(s.tiefe,0,this.n-1));x=126-(s.hub??0)*72/s.hubMass;const i=s.sel;this.el.querySelectorAll('[data-r]').forEach((e,k)=>e.classList.toggle('an',k===i));this.el.querySelectorAll('[data-n]').forEach((e,k)=>e.classList.toggle('an',k===i));}
+ zeichne(){this.bau();const s=this.s;let x=114,y=100;if(s.einzel){y=this.y(klemm(s.tiefe,0,this.n-1));x=126-(s.hub??0)*62/s.hubMass;const i=s.sel;this.el.querySelectorAll('[data-r]').forEach((e,k)=>e.classList.toggle('an',k===i));this.el.querySelectorAll('[data-n]').forEach((e,k)=>e.classList.toggle('an',k===i));}
   else if(s.harke){y=87-(s.tiefe-(this.n-1)/2)/(this.n-1)*118;x=146-s.hoch;}else y=62+(s.s.ziehtRest?Math.min(70,s.s.ziehtRest*40):0);
   attr(this.knopf,'transform',`translate(${klemm(x,32,150).toFixed(1)} ${klemm(y,22,150).toFixed(1)})`);}
 }
