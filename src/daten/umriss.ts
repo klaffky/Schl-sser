@@ -2,11 +2,6 @@
 export type Quad=[number,number,number,number];
 const clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v));
 export const TIP=2.92;
-export const ITEMS:{n:string;k:string;v:any}[]=[
-{n:'Kleiner Halbdiamant',k:'diamond',v:{h:.3,l:.42}},{n:'Dreifach-Welle',k:'rake',v:'wave3'},{n:'Schlüssel-Auszieher',k:'extract',v:'extract'},
-{n:'Kurzer Haken',k:'hook',v:{run:.55,w:.095}},{n:'Doppelkugel',k:'ball',v:'ball'},{n:'Langer Haken',k:'hook',v:{run:1.05,w:.085}},
-{n:'Abgestufte Harke',k:'rake',v:'steps'},{n:'Lange Harke',k:'rake',v:'long'},{n:'Halbdiamant',k:'diamond',v:{h:.44,l:.6}},
-{n:'Flachhaken',k:'hook',v:{run:.3,w:.105,flat:true}},{n:'Doppelschlange',k:'rake',v:'snake2'},{n:'Einfache Schlange',k:'rake',v:'snake1'}];
 export function strip(c:number[][]):Quad[]{return c.map(([x,y,w],i)=>{const a=c[Math.max(0,i-1)],b=c[Math.min(c.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[x-dy/l*w,y+dx/l*w,x+dy/l*w,y-dx/l*w];});}
 export function hookPairs(v:any,x:number,y:number,sy:number){const c=[[-4.8,sy,.13],[-4.3,sy,.12],[-3.5,sy,.1],[x-v.run-.05,sy,v.w]],ex=x-v.run;
  for(let i=0;i<50;i++){const t=i/49,a=1-t,k1=v.flat?0:v.run>1?.3:.12,k2=v.flat?0:.05,W=v.flat?v.w:v.w-.03*t;
