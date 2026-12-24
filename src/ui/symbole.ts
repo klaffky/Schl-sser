@@ -1,6 +1,7 @@
 import {hookPairs,diaPairs,longPairs,poly,TIP,type Quad} from '../daten/umriss';
 import type {Werkzeug} from '../daten/werkzeuge';
 import type {SchlossId} from '../mechanik/arten';
+import {STIFT_H,stiftUmriss,type StiftArt} from '../daten/stiftform';
 const S:Record<string,string>={
  menu:'<path d="M4 7h16M4 12h10M4 17h16"/>',zu:'<path d="M6 6l12 12M18 6L6 18"/>',zurueck:'<path d="M14 5l-7 7 7 7"/>',weiter:'<path d="M10 5l7 7-7 7"/>',
  buch:'<path d="M12 6.500C9.500 4.800 6.600 4.600 4 5v13c2.600-.4 5.500-.2 8 1.500 2.500-1.700 5.400-1.900 8-1.500V5c-2.600-.4-5.500-.2-8 1.500zm0 0V19.500"/>',
@@ -17,6 +18,7 @@ export const schlossBild=(id:SchlossId)=>`<svg viewBox="0 0 72 72" class="sb" ar
  vorhang:'<path d="M23 32V21a13 13 0 0 1 26 0v11" class="dick"/><rect x="14" y="32" width="44" height="32" rx="2"/><path d="M36 64V44M30 50h-8M30 55h-8M30 60h-8" class="m"/>',
  rund:'<circle cx="36" cy="36" r="27"/><circle cx="36" cy="43" r="13" class="m"/><path d="M36 35v8l3 2-3 3v5" class="m"/>',
  profil:'<path d="M26 34a14 14 0 1 1 20 0v26a5 5 0 0 1-5 5H31a5 5 0 0 1-5-5z"/><circle cx="36" cy="23" r="8.500" class="m"/><path d="M36 18v10" class="m"/>',
+ alltag:'<path d="M23 32V21a13 13 0 0 1 26 0v11" class="dick"/><path d="M16 32h40v26l-6 6H22l-6-6z"/><circle cx="36" cy="48" r="8" class="m"/><path d="M36 43v3l2 2-3 2 2 3" class="m"/>',
  platte:'<circle cx="36" cy="36" r="24"/><circle cx="36" cy="36" r="13" class="m"/><path d="M36 27v18M30 31h12M30 36h12M30 41h12" class="m"/>',
  doppelplatte:'<circle cx="36" cy="36" r="24"/><circle cx="36" cy="36" r="13" class="m"/><path d="M36 25v22M29 29h7M36 33h7M29 38h7M36 43h7" class="m"/>'}[id]}</svg>`;
 const P='<path d="M20 30a13 13 0 1 1 20 0v20a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z"/>',K='<circle cx="30" cy="30" r="25"/><circle cx="30" cy="30" r="15" class="m"/>',Z='<path d="M29 20v5l4 3-4 3 3 3-2 2v5" class="m"/>',BB='<rect x="16" y="6" width="28" height="48" rx="3"/>';
@@ -34,3 +36,5 @@ export const lexBild=(id:string)=>`<svg viewBox="0 0 60 60" class="lb" aria-hidd
 const SCH:Record<string,string>={zacken:'<circle cx="14" cy="20" r="9"/><path d="M23 17h36l3 3-4 4-4-3-4 4-4-4-5 4-4-3-5 3h-9" class="m"/>',flach:'<rect x="4" y="10" width="17" height="20" rx="4"/><path d="M21 17h24l3 3-3 3-4-2-4 3-4-3-4 3h-8" class="m"/>',mulden:'<circle cx="14" cy="20" r="9"/><path d="M23 14h37l3 6-3 6H23zM32 20h.1M41 18h.1M50 21h.1" class="m"/>',
  bart:'<circle cx="13" cy="16" r="8"/><path d="M21 16h41M50 16v14h10V16M54 24h2" class="m"/>',rohr:'<circle cx="14" cy="20" r="9"/><path d="M23 16h26v8H23z" class="m"/><circle cx="55" cy="20" r="6" class="m"/>',kreuz:'<circle cx="14" cy="20" r="9"/><path d="M23 20h22M52 10v20M42 20h20" class="m"/>',keiner:'<rect x="14" y="8" width="42" height="24" rx="3"/><path d="M23 16v8M35 16v8M47 16v8" class="m"/>'};
 export const schluesselBild=(id:string)=>`<svg viewBox="0 0 68 40" class="schl" aria-hidden="true">${SCH[id]}</svg>`;
+/** Gehäusestift von der Seite, aus demselben Umriss wie der 3D-Stift. Unten ist die Seite zum Kern. */
+export const stiftBild=(a:StiftArt)=>{const u=stiftUmriss(a),p=([r,y]:[number,number],v:number)=>`${(30+v*r*100).toFixed(1)},${((STIFT_H-y)*100+4).toFixed(1)}`;return`<svg viewBox="0 0 60 126" class="stb" aria-hidden="true"><polygon points="${[...u.map(q=>p(q,1)),...[...u].reverse().map(q=>p(q,-1))].join(' ')}"/></svg>`;};

@@ -1,7 +1,7 @@
-import {LEXIKON,ORTE,SCHLUESSEL,type Eintrag,type Schluessel} from '../daten/lexikon';
+import {LEXIKON,ORTE,SCHLUESSEL,STIFTTEXTE,type Eintrag,type Schluessel} from '../daten/lexikon';
 import {WERKZEUGE,SPANNHEBEL,FAMILIE,type Werkzeug} from '../daten/werkzeuge';
 import {alle,$} from './dom';
-import {werkzeugBild,lexBild,schluesselBild} from './symbole';
+import {werkzeugBild,lexBild,schluesselBild,stiftBild} from './symbole';
 import type {SchlossId} from '../mechanik/arten';
 export interface Probier{(werkzeug:number,schloss?:SchlossId):void}
 export const werkzeugText=(w:Werkzeug)=>`<p class="lead">${w.use}</p><dl><dt>So geht es</dt><dd><ol>${w.steps.map(s=>`<li>${s}</li>`).join('')}</ol></dd><dt>Daran merkst du Erfolg</dt><dd>${w.ok}</dd><dt>Typischer Fehler</dt><dd>${w.err}</dd><dt>Hier im Trainer</dt><dd>${w.app}</dd></dl>`;
@@ -9,10 +9,12 @@ const wz=(n:number,best:boolean)=>`<button class="wzchip${best?' best':''}" data
 const eintrag=(e:Eintrag)=>`<details class="lex" data-e="${e.id}"><summary>${lexBild(e.bild)}<span><b>${e.n}</b><small>${e.best.length?`Am besten: ${e.best.map(n=>WERKZEUGE[n-1].n).join(', dann ')}`:'Kein Werkzeug aus diesem Satz'}</small></span></summary><div class="lextext"><p class="lead">${e.sieh}</p>
  <dl><dt>${e.best.length?'Bestes Werkzeug':'Warum keines passt'}</dt><dd>${e.warum}${e.best.length?`<div class="chips">${e.best.map(n=>wz(n,true)).join('')}${e.auch.map(n=>wz(n,false)).join('')}</div>`:''}</dd><dt>So gehst du vor</dt><dd>${e.so}</dd><dt>Typischer Fehler</dt><dd>${e.fehler}</dd></dl>${e.spiel?`<button class="haupt klein" data-spiel="${e.id}">Im Trainer üben</button>`:''}</div></details>`;
 const HINWEIS='<p class="fuss">Faustregeln, je nach Hersteller gibt es Ausnahmen. Übe nur an eigenen Schlössern oder mit Erlaubnis, und nicht an Schlössern, die täglich gebraucht werden. Sie können dabei Schaden nehmen.</p>';
-export const lexikonHtml=()=>`<div class="reiter" role="tablist"><button data-r="schloss" role="tab">Welches Schloss?</button><button data-r="finder" role="tab">Finder</button><button data-r="werkzeug" role="tab">Werkzeuge</button></div><div data-s="schloss">${ORTE.map(o=>`<h3>${o}</h3>${LEXIKON.filter(e=>e.ort===o).map(eintrag).join('')}`).join('')}${HINWEIS}</div>
+export const lexikonHtml=()=>`<div class="reiter" role="tablist"><button data-r="schloss" role="tab">Welches Schloss?</button><button data-r="finder" role="tab">Finder</button><button data-r="stifte" role="tab">Sicherheitsstifte</button><button data-r="werkzeug" role="tab">Werkzeuge</button></div><div data-s="schloss">${ORTE.map(o=>`<h3>${o}</h3>${LEXIKON.filter(e=>e.ort===o).map(eintrag).join('')}`).join('')}${HINWEIS}</div>
  <div data-s="finder"><h3>Wie sieht der Schlüssel aus?</h3><div class="wahl" data-f="schl">${SCHLUESSEL.map(([k,n])=>`<button data-v="${k}">${schluesselBild(k)}<span>${n}</span></button>`).join('')}</div><div data-f2></div><div data-treffer></div></div>
+ <div data-s="stifte"><p class="lead vor">Von außen siehst du sie nicht. Nur der obere Stift im Gehäuse ist anders geformt, und er täuscht dir einen Klick vor.</p>${STIFTTEXTE.map(x=>`<article class="stiftart"><div>${stiftBild(x.art)}</div><div><h3>${x.n}</h3><p>${x.form}</p><dl><dt>Daran merkst du ihn</dt><dd>${x.merk}</dd><dt>Was zu tun ist</dt><dd>${x.tun}</dd><dt>Typischer Fehler</dt><dd>${x.fehler}</dd></dl></div></article>`).join('')}<div class="knopfreihe"><button class="haupt" data-ueb="falseset">Übung: False Set</button><button class="zweit breit" data-ueb="zu">Übung: Alles unten, aber zu</button></div></div>
  <div data-s="werkzeug">${[SPANNHEBEL,...WERKZEUGE].map((w,i)=>`<details class="lex"><summary><span class="wzbox">${werkzeugBild(w)}</span><span><b>${i?i+'. ':''}${w.n}</b><small>${FAMILIE[w.k]}, ${w.lvl}</small></span></summary><div class="lextext">${werkzeugText(w)}${i?`<button class="haupt klein" data-wz="${i-1}">Im Schloss ausprobieren</button>`:''}</div></details>`).join('')}${HINWEIS}</div>`;
-export function lexikonBinden(w:HTMLElement,start:string,probier:Probier){
+export function lexikonBinden(w:HTMLElement,start:string,probier:Probier,uebe:(id:'falseset'|'zu')=>void){
+ alle('[data-ueb]',w).forEach(b=>b.onclick=()=>uebe(b.dataset.ueb as'zu'));
  const reiter=(r:string)=>{alle('[data-s]',w).forEach(e=>e.hidden=e.dataset.s!==r);alle('[data-r]',w).forEach(e=>e.setAttribute('aria-selected',String(e.dataset.r===r)));w.scrollTop=0;};
  alle('[data-r]',w).forEach(b=>b.onclick=()=>reiter(b.dataset.r!));reiter(start);
  const klick=(root:HTMLElement)=>{alle('[data-wz]',root).forEach(b=>b.onclick=()=>{const e=LEXIKON.find(x=>x.id===(b.closest('[data-e]') as HTMLElement|null)?.dataset.e);probier(+b.dataset.wz!,e?.spiel??(e?'vorhang':undefined));});alle('[data-spiel]',root).forEach(b=>b.onclick=()=>{const e=LEXIKON.find(x=>x.id===b.dataset.spiel)!;probier(e.best[0]-1,e.spiel);});};klick(w);

@@ -15,7 +15,12 @@ export class Ton{
  gesetzt(){this.n(5200,5,.03,.35);this.p(3100,.05,.05);this.n(4700,5,.025,.2,.05);}
  dumpf(){this.p(160,.07,.35,{typ:'triangle',zu:100});this.n(500,1.5,.05,.3);}
  fallen(){this.n(2400,2,.05,.5);this.p(1500,.1,.12,{zu:620});this.feder(.8);}
- faengt(){this.n(2100,2,.04,.5);this.p(420,.3,.16,{typ:'triangle',zu:250});}
+ /** Falscher Klick: dumpf und tief, ohne das helle Klingen des echten. */
+ falsch(){this.n(850,1.3,.06,.7);this.p(250,.13,.38,{typ:'triangle',zu:150});this.p(520,.06,.1);}
+ /** Rille am gezahnten Stift: feines, trockenes Ticken, mit jeder Rille etwas höher. */
+ rille(k=1){this.n(5200+k*350,7,.016,.55);this.p(1500+k*170,.028,.12);}
+ /** Falsch gesetzten Stift antippen: zäher Gegendruck. */
+ drueckt(){this.p(190,.22,.26,{zu:265});this.n(620,2,.09,.22);}
  harke(){for(let i=0;i<8;i++)this.n(1700+Math.random()*2600,5,.035,.32,i*.065+Math.random()*.02);}
  metall(){this.n(3300,1.5,.12,.22);this.p(2700,.25,.03);this.p(4150,.18,.02);}
  kratzt(){this.n(1500,1,.16,.4);this.p(240,.1,.15,{typ:'square'});}

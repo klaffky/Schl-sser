@@ -56,7 +56,7 @@ export class Studio{
  }
  private licht(){const l=(c:number,p:number,x:number,y:number,z:number,w:number,sch:boolean,tx=0,ty=0)=>{const o=new T.SpotLight(c,p,90,w,.7,1.6);o.position.set(x,y,z);o.target.position.set(tx,ty,0);this.szene.add(o,o.target);if(sch){o.castShadow=true;o.shadow.mapSize.set(2048,2048);o.shadow.bias=-.0004;o.shadow.normalBias=.03;o.shadow.radius=5;o.shadow.camera.near=6;o.shadow.camera.far=60;}};
   l(0xffffff,330,-8,14,15,.62,true,1,0);l(0xcfe8ff,130,13,5,6,.5,false,0,1);l(0xffcf8a,60,2,-12,14,.5,false);l(0xffd9a2,190,20,13,13,.42,false,14,1);}
- setzeSchloss(s:Schloss){this.schloss?.weg();this.schloss=new Schloss3D(s);this.haenge.add(this.schloss.wurzel);this.schloss.innen.add(this.spanner.gruppe);const v=s.art.id==='vorhang';this.haken.visible=v;this.stange.visible=!v;this.stange.position.y=(this.schloss.xb-3.4)/2;this.stange.position.x=s.art.familie==='platte'?1.5:.6;(this.stange as T.Mesh).scale.setScalar(v?1:1);}
+ setzeSchloss(s:Schloss){this.schloss?.weg();this.schloss=new Schloss3D(s);this.haenge.add(this.schloss.wurzel);this.schloss.innen.add(this.spanner.gruppe);const v=s.art.id==='vorhang'||s.art.id==='alltag',D=this.schloss.xb-3.5;this.haken.position.y=v?D:0;this.haken.visible=v;this.stange.visible=!v;this.stange.position.y=(this.schloss.xb-3.4)/2;this.stange.position.x=s.art.familie==='platte'?1.5:.6;(this.stange as T.Mesh).scale.setScalar(v?1:1);}
  // ---- Qualität
  setzeStufe(q:Stufe){this.stufe=q;this.groesse(this.w,this.h);}
  get aufloesung(){return Math.min(devicePixelRatio,[1.25,1.5,2][this.stufe]);}
@@ -76,6 +76,8 @@ export class Studio{
    else{const br=W/(x1!-x0!+.1),ho=H/(S.xb+3.75);ppu=Math.min(br,ho);const hoehe=H/ppu;y1=y0!+hoehe;my=oben+H/2;}
    if(this.blick==='stift'){const px=pinX(this.stift);const cx=.1,cy=px;return{x:cx,y:cy,ppu:ppu*2.1,mx,my,g:.2,n:-.02};}
   }
+  // False Set: etwas von unten schauen, dann sieht man Kern und Spannhebel drehen
+  if(this.blick==='arbeit'&&S.s.falsche)n-=.2;
   return{x:(x0!+x1!)/2,y:(y0!+y1!)/2,ppu,mx,my,g,n};
  }
  springe(){this.neu=true;}

@@ -24,11 +24,11 @@ export const M={
  faden:new T.MeshStandardMaterial({color:0xd8b778,roughness:.8})
 };
 /** Gehäuse: Acryl mit echter Lichtbrechung, eine sparsame Variante ohne, und blickdicht. */
-export function gehaeuse(weltUV:boolean){
+export function gehaeuse(weltUV:boolean,messing=false){
  const map=weltUV?spurenWelt:spuren;
  return{klar:new T.MeshPhysicalMaterial({color:0xffffff,transmission:1,ior:1.49,thickness:1.1,roughness:1,roughnessMap:map,metalness:0,attenuationColor:new T.Color(0xd9f1ee),attenuationDistance:16,envMapIntensity:1.15,dispersion:.6}),
   sparsam:new T.MeshPhysicalMaterial({color:0xdfeeee,transparent:true,opacity:.1,roughness:.5,roughnessMap:map,metalness:0,envMapIntensity:2.2,depthWrite:false}),
-  dicht:std(0x8d979d,{roughness:.5,roughnessMap:gefraest,bumpMap:gefraest,bumpScale:.12})};
+  dicht:messing?std(0xd6ab55,{roughness:.36}):std(0x8d979d,{roughness:.5,roughnessMap:gefraest,bumpMap:gefraest,bumpScale:.12})};
 }
 export type Gehaeuse=ReturnType<typeof gehaeuse>;
 /** Bohrungswände: nur streifend getroffene Ränder leuchten. */

@@ -1,6 +1,6 @@
 import {bau,text,attr,$} from './dom';
 import type {Spiel} from '../spiel/spiel';
-import {BESCHREIBT} from '../spiel/daten';void BESCHREIBT;
+import {LOESE_DRUCK} from '../mechanik/schloss';
 const punkt=(cx:number,cy:number,r:number,deg:number)=>{const a=(deg-90)*Math.PI/180;return[+(cx+r*Math.cos(a)).toFixed(2),+(cy+r*Math.sin(a)).toFixed(2)];};
 const bogen=(r:number,a:number,b:number)=>`M${punkt(0,170,r,a)}A${r} ${r} 0 0 1 ${punkt(0,170,r,b)}`,W=(p:number)=>4+p*.86;
 const klemm=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v));
@@ -15,7 +15,7 @@ export class Druckbogen{
   this.el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const n=winkel(e);this.s.setzeDruck(this.s.s.druck+(n-w)/.86);w=n;});
   for(const n of['pointerup','pointercancel','lostpointercapture']as const)this.el.addEventListener(n,e=>{if(e.pointerId===id){id=-1;this.el.classList.remove('an');}});
   this.el.addEventListener('wheel',e=>{e.preventDefault();this.s.setzeDruck(this.s.s.druck-Math.sign(e.deltaY)*2);},{passive:false});}
- zeichne(){const s=this.s.s,d=s.druck,g=this.s.hilfe?s.grenze:55,key=d.toFixed(1)+g.toFixed(1)+s.offen;if(key===this.alt)return;this.alt=key;
+ zeichne(){const s=this.s.s,d=s.druck,g=this.s.hilfe?s.stifte[this.s.sel].falsch?LOESE_DRUCK:s.grenze:55,key=d.toFixed(1)+g.toFixed(1)+s.offen;if(key===this.alt)return;this.alt=key;
   const[x,y]=punkt(0,170,142,W(d));attr(this.knopf,'transform',`translate(${x} ${y})`);attr(this.zeiger,'d',`M${punkt(0,170,104,W(d))}L${x} ${y}`);attr(this.gut,'d',bogen(142,W(26),W(klemm(g,27,55))));
   text(this.zahl,String(Math.round(d)));const viel=s.zone==='richtig'&&d>g;text(this.wort,d<1?'kein Druck':s.zone==='leicht'?'zu leicht':s.zone==='stark'?'zu stark':viel?'etwas viel':'richtig');this.el.dataset.zone=viel?'viel':s.zone;attr(this.el,'aria-valuenow',String(Math.round(d)));attr(this.el,'aria-valuetext',`${Math.round(d)}, ${this.wort.textContent}`);}
 }
