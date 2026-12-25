@@ -63,7 +63,7 @@ export class Schloss{
  neu(){
   const alt=this.folge.join(),idx=Array.from({length:this.n},(_,i)=>i);
   do this.folge=this.mische([...idx]);while(this.folge.join()===alt);
-  const platte=this.art.familie==='platte',masse=this.mische([...(platte?WEGE:LAENGEN)]),arten=this.bestueckung();
+  const platte=this.art.familie==='platte',masse=this.mische([...(platte?WEGE:LAENGEN),...(this.n>7?[.8]:[])]),arten=this.bestueckung();
   this.stifte=idx.map(i=>new Stift(platte?0:masse[i],platte?masse[i]:-YB-masse[i],this.art.beidseitig&&i%2?-1:1,arten[i],arten[i]==='gezahnt'?2+(this.rnd()*3|0):0));
   Object.assign(this,{druck:0,offen:false,zeit:0,gesetztFolge:[],zug:null,fallT:0,ziehtRest:0});
  }

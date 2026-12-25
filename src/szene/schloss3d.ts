@@ -3,9 +3,9 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import type {Schloss} from '../mechanik/schloss';
 import {YB} from '../mechanik/schloss';
 import {stiftUmriss} from '../daten/stiftform';
+import {pinX,reihe,ZR,SCHLITZ_B,DECKE,BODEN} from '../daten/mulde';
 import {M,rand,gehaeuse,netz,kasten,dreh,drehX,strang,messingDreh,Feder,type Gehaeuse} from './material';
 export const AXIS=-1.5,XA=-3.4,XF=-3.56,DRV=1.2,CAP=2.6,BR=.31,CUT=.42,RP=1.48,PLATTE_KONTAKT=-1.15;
-export const pinX=(i:number)=>-2.4+i*.8;
 export type Sicht='klar'|'roentgen'|'dicht';
 /** Kleine Drehungen vor dem Öffnen sind im 3D-Bild dreifach gezeigt, sonst wären 2 bis 4 Grad kaum zu sehen. */
 const KERN_UEBER=3;
@@ -15,33 +15,41 @@ interface Element{setze(p:Schloss['stifte'][number],s:Schloss,i:number,z:Zeig):v
 /** Ein Schloss in eigenen Koordinaten: x = Kanaltiefe, y = Hubrichtung. Im Raum hängt es um 90° gedreht. */
 export class Schloss3D{
  readonly wurzel=new T.Group();readonly kern=new T.Group();readonly innen=new T.Group();
- get nummerY(){return{vorhang:3,rund:3.72,profil:3.32,platte:AXIS+2.7,doppelplatte:AXIS+2.7,alltag:3}[this.s.art.id];}
+ get nummerY(){return{vorhang:3,rund:3.72,profil:3.32,mulde:3.32,platte:AXIS+2.7,doppelplatte:AXIS+2.7,alltag:3}[this.s.art.id];}
  readonly n:number;readonly xb:number;rahmen={x0:XA,x1:5.7,y0:-3.6,y1:3.3};ganz={x0:XA,x1:11.5,y0:-6.1,y1:3.3};
  private el:Element[]=[];private huellen:{o:T.Mesh;g:Gehaeuse}[]=[];private kernM:T.MeshStandardMaterial[]=[];private raender:T.Object3D[]=[];private nurKlar:T.Object3D[]=[];
  private linie=new T.Group();private oeffne:(t:number)=>void=()=>{};private winkel=0;ruck=0;rest=new T.Group();
- private gm=M.gefraest.clone();private bm=M.bohrung.clone();
+ private readonly ms:number;private readonly cap:number;private gm=M.gefraest.clone();private bm=M.bohrung.clone();
  constructor(readonly s:Schloss){
-  this.n=s.n;this.xb=pinX(this.n-1)+1.1;this.kern.position.y=AXIS;this.innen.position.y=-AXIS;this.kern.add(this.innen);this.wurzel.add(this.kern,this.linie);this.kernM=[this.gm,this.bm];
+  this.n=s.n;this.xb=pinX(this.n-1,s.art)+1.1;this.ms=s.art.masstab??1;this.cap=s.art.zweireihig?3.9:CAP;this.kern.position.y=AXIS;this.innen.position.y=-AXIS;this.kern.add(this.innen);this.wurzel.add(this.kern,this.linie);this.kernM=[this.gm,this.bm];
   const pl=s.art.familie==='platte';
-  if(pl)this.kernPlatte();else this.kernStift();
-  ({vorhang:()=>this.vorhang(),rund:()=>this.rund(),profil:()=>this.profil(),platte:()=>this.hebel(),doppelplatte:()=>this.hebel(),alltag:()=>this.vorhang()})[s.art.id]();
+  if(pl)this.kernPlatte();else if(s.art.zweireihig)this.kernMulde();else this.kernStift();
+  ({vorhang:()=>this.vorhang(),rund:()=>this.rund(),profil:()=>this.profil(),mulde:()=>this.profil(),platte:()=>this.hebel(),doppelplatte:()=>this.hebel(),alltag:()=>this.vorhang()})[s.art.id]();
   for(let i=0;i<this.n;i++)this.el.push(pl?this.platte(i):this.stift(i));
   const lm=new T.MeshBasicMaterial({color:0xffc45e,toneMapped:false});lm.color.multiplyScalar(1.4);const lg=new T.BoxGeometry(.11,.02,.012);
-  for(const y of pl?[-.01,2*AXIS+.01]:[0])for(let x=XA+.1;x<this.xb-.1;x+=.2){const o=netz(this.linie,lg,lm,false);o.position.set(x,y,.36);}
+  for(const y of pl?[-.01,2*AXIS+.01]:[0])for(let x=XA+.1;x<this.xb-.1;x+=.2){const o=netz(this.linie,lg,lm,false);o.position.set(x,y,s.art.zweireihig?.52:.36);}
   this.schluesselrest(pl);
  }
  private huelle(g:T.BufferGeometry,welt=false){const m=gehaeuse(welt,!!this.s.art.blickdicht),o=netz(this.wurzel,g,m.klar,false);this.huellen.push({o,g:m});return o;}
  private rohr(r:number,x0:number,x1:number,y:number){const t=netz(this.wurzel,new T.CylinderGeometry(r,r,x1-x0,48,1,true),rand,false);t.rotation.z=Math.PI/2;t.position.set((x0+x1)/2,y,0);this.raender.push(t);for(const x of[x0,x1]){const c=netz(this.wurzel,new T.TorusGeometry(r,.013,6,48),rand,false);c.rotation.y=Math.PI/2;c.position.set(x,y,0);this.raender.push(c);}}
- private kammern(){for(let i=0;i<this.n;i++){const x=pinX(i),t=netz(this.wurzel,new T.CylinderGeometry(BR,BR,CAP,32,1,true),rand,false);t.position.set(x,CAP/2,0);this.raender.push(t);for(const y of[.02,CAP]){const c=netz(this.wurzel,new T.TorusGeometry(BR,.012,6,32),rand,false);c.rotation.x=Math.PI/2;c.position.set(x,y,0);this.raender.push(c);}}}
+ private kammern(){const r=BR*this.ms,h=this.cap*this.ms;for(let i=0;i<this.n;i++){const x=pinX(i,this.s.art),z=reihe(i,this.s.art)*ZR,t=netz(this.wurzel,new T.CylinderGeometry(r,r,h,32,1,true),rand,false);t.position.set(x,h/2,z);this.raender.push(t);for(const y of[.02,h]){const c=netz(this.wurzel,new T.TorusGeometry(r,.012,6,32),rand,false);c.rotation.x=Math.PI/2;c.position.set(x,y,z);this.raender.push(c);}}}
  // ---- Kerne
- private abschnitt(){const a=Math.acos(CUT/RP),q=new T.Shape();q.moveTo(CUT,AXIS-RP*Math.sin(a));q.absarc(0,AXIS,RP,-a,a,false);q.closePath();const p=netz(this.innen,strang(q,this.xb-XF),this.gm);p.rotation.y=Math.PI/2;p.position.x=XF;
+ private abschnitt(cut=CUT){const a=Math.acos(cut/RP),q=new T.Shape();q.moveTo(cut,AXIS-RP*Math.sin(a));q.absarc(0,AXIS,RP,-a,a,false);q.closePath();const p=netz(this.innen,strang(q,this.xb-XF),this.gm);p.rotation.y=Math.PI/2;p.position.x=XF;
   drehX(this.innen,[[1.1,0],[RP,0],[RP+.12,.03],[RP+.12,.1],[RP,.13]],M.messing,XF-.02,AXIS);}
- private kernStift(){const xb=this.xb,s=new T.Shape();s.moveTo(XF,0);for(let i=0;i<this.n;i++){const x=pinX(i);s.lineTo(x-BR,0);s.absarc(x,0,BR,Math.PI,0,true);}s.lineTo(xb,0);s.lineTo(xb,CUT);s.lineTo(XF,CUT);s.closePath();
+ private kernStift(){const xb=this.xb,s=new T.Shape();s.moveTo(XF,0);for(let i=0;i<this.n;i++){const x=pinX(i,this.s.art);s.lineTo(x-BR,0);s.absarc(x,0,BR,Math.PI,0,true);}s.lineTo(xb,0);s.lineTo(xb,CUT);s.lineTo(XF,CUT);s.closePath();
   const o=netz(this.innen,strang(s,1.23),this.gm);o.rotation.x=-Math.PI/2;o.position.y=-1.25;
-  const bg=new T.CylinderGeometry(BR-.004,BR-.004,1.22,32,1,true,Math.PI/2,Math.PI);for(let i=0;i<this.n;i++){const b=netz(this.innen,bg,this.bm,false);b.receiveShadow=true;b.position.set(pinX(i),-.635,0);}
+  const bg=new T.CylinderGeometry(BR-.004,BR-.004,1.22,32,1,true,Math.PI/2,Math.PI);for(let i=0;i<this.n;i++){const b=netz(this.innen,bg,this.bm,false);b.receiveShadow=true;b.position.set(pinX(i,this.s.art),-.635,0);}
   kasten(this.innen,XF,xb,-2.96,-2.55,-CUT,0,this.gm,.01);kasten(this.innen,xb-.55,xb,-2.55,-1.25,-CUT,0,this.gm,.01);this.abschnitt();
   for(const y of this.s.art.id==='alltag'?[-1.6,-1.84,-2.08,-2.32]:[-1.72,-2.12])kasten(this.innen,XF,xb-.55,y-.05,y+.05,-CUT,-CUT+.12,this.gm,.02);}
- private kernPlatte(){this.abschnitt();const g:[number,number][]=[[XF,pinX(0)-.17]];for(let i=0;i<this.n;i++)g.push([pinX(i)+.17,i<this.n-1?pinX(i+1)-.17:this.xb]);
+ /** Stufenschnitt: Jede Reihe ist genau durch ihre Bohrungen geschnitten, die hintere sieht man in den Lücken der vorderen. */
+ private kernMulde(){const xb=this.xb,A=this.s.art,b=BR*this.ms,a=A.abstand!/2,B=SCHLITZ_B,s=new T.Shape();s.moveTo(XF,0);s.lineTo(pinX(0,A)-a,0);
+  for(let i=0;i<this.n;i++){const x=pinX(i,A),f=-reihe(i,A)*ZR;s.lineTo(x-a,f);s.lineTo(x-b,f);s.absarc(x,f,b,Math.PI,0,true);s.lineTo(x+a,f);}s.lineTo(pinX(this.n-1,A)+a,0);s.lineTo(xb,0);s.lineTo(xb,B);s.lineTo(XF,B);s.closePath();
+  const o=netz(this.innen,strang(s,-.02-DECKE),this.gm);o.rotation.x=-Math.PI/2;o.position.y=DECKE;
+  const bg=new T.CylinderGeometry(b-.004,b-.004,-.03-DECKE,32,1,true,Math.PI/2,Math.PI);for(let i=0;i<this.n;i++){const h=netz(this.innen,bg,this.bm,false);h.receiveShadow=true;h.position.set(pinX(i,A),(DECKE-.02)/2,reihe(i,A)*ZR);}
+  kasten(this.innen,XF,xb,-2.9,BODEN,-B,0,this.gm,.01);kasten(this.innen,xb-.55,xb,BODEN,DECKE,-B,0,this.gm,.01);this.abschnitt(B);
+  // Stirnseite mit dem Querschlitz
+  const q=new T.Shape(),l=new T.Path();q.absarc(0,AXIS,1.14,0,Math.PI*2,false);l.moveTo(-B,BODEN);l.lineTo(B,BODEN);l.lineTo(B,DECKE);l.lineTo(-B,DECKE);l.closePath();q.holes.push(l);const p=netz(this.innen,strang(q,.12),M.nickel);p.rotation.y=Math.PI/2;p.position.x=XF-.1;}
+ private kernPlatte(){this.abschnitt();const g:[number,number][]=[[XF,pinX(0,this.s.art)-.17]];for(let i=0;i<this.n;i++)g.push([pinX(i,this.s.art)+.17,i<this.n-1?pinX(i+1,this.s.art)-.17:this.xb]);
   for(const[a,b]of g)for(const u of[0,1]){const f=(y:number)=>u?2*AXIS-y:y;kasten(this.innen,a,b,Math.min(f(-.06),f(-.95)),Math.max(f(-.06),f(-.95)),-CUT,-.02,this.gm,.015);}
   kasten(this.innen,this.xb-.5,this.xb,-2.1,-.9,-CUT,-.02,this.gm,.015);}
  // ---- Gehäuse
@@ -88,19 +96,19 @@ export class Schloss3D{
  }
  // ---- Bewegte Teile
  private stift(i:number):Element{
-  const x=pinX(i),p0=this.s.stifte[i],kg=new T.Group();this.innen.add(kg);const km=messingDreh(0xc98a35),dm=messingDreh(0xe2b65c),L=p0.L;kg.position.x=x;
+  const p0=this.s.stifte[i],kg=new T.Group(),lage=(e:T.Object3D)=>{const g=new T.Group();g.position.set(pinX(i,this.s.art),0,reihe(i,this.s.art)*ZR);g.scale.setScalar(this.ms);e.add(g);return g;},oben=lage(this.wurzel);lage(this.innen).add(kg);const km=messingDreh(0xc98a35),dm=messingDreh(0xe2b65c),L=p0.L;
   dreh(kg,[[0,0],[.06,.006],[.1,.025],[.17,.085],[.225,.15],[R-.006,.18],[R,.21],[R,L-.05],[R-.012,L-.025],[R-.05,L],[0,L]],km,40);
-  const d=dreh(this.wurzel,stiftUmriss(p0.art),dm,40),f=new Feder(this.wurzel,.19,.03,9);f.netz.position.x=x;this.nurKlar.push(d,f.netz);
+  const d=dreh(oben,stiftUmriss(p0.art),dm,40),f=new Feder(oben,.19,.03,this.cap>CAP?13:9);this.nurKlar.push(d,f.netz);
   return{mats:[km,dm],setze:(p,s,_,z)=>{kg.position.y=YB+p.hub;let db=p.set?Math.max(.03,p.hub-p.d):p.locker?Math.max(-.05,p.hub-p.d):p.hub-p.d;if(s.offen)db=.03;
-   const quer=s.bindet===i&&s.zone==='richtig'&&!s.offen&&(z.hilfe||z.fuehlt===i),j=quer&&z.fuehlt===i?Math.sin(z.zeit*60)*.01:0;d.position.set(x+(quer?.035:0)+j,db,0);d.rotation.z=quer?(p.locker?-.07:-.035):0;f.setze(db+DRV-.01,Math.max(.4,CAP-db-DRV));}};
+   const quer=s.bindet===i&&s.zone==='richtig'&&!s.offen&&(z.hilfe||z.fuehlt===i),j=quer&&z.fuehlt===i?Math.sin(z.zeit*60)*.01:0;d.position.set((quer?.035:0)+j,db,0);d.rotation.z=quer?(p.locker?-.07:-.035):0;f.setze(db+DRV-.01,Math.max(.4,this.cap-db-DRV));}};
  }
  private platte(i:number):Element{
-  const x=pinX(i),p0=this.s.stifte[i],g=new T.Group(),m=new T.MeshStandardMaterial({color:0xd3d9dd,metalness:1,roughness:.34}),d=p0.d,O=AXIS+RP,U=AXIS-RP;this.innen.add(g);g.position.x=x;if(p0.seite<0){g.scale.y=-1;g.position.y=2*AXIS;}
+  const x=pinX(i,this.s.art),p0=this.s.stifte[i],g=new T.Group(),m=new T.MeshStandardMaterial({color:0xd3d9dd,metalness:1,roughness:.34}),d=p0.d,O=AXIS+RP,U=AXIS-RP;this.innen.add(g);g.position.x=x;if(p0.seite<0){g.scale.y=-1;g.position.y=2*AXIS;}
   const q=new T.Group();g.add(q);kasten(q,-.13,.13,PLATTE_KONTAKT,O-d,-.55,.03,m,.02);kasten(q,-.13,.13,U-d,-1.95-d,-.55,.03,m,.02);kasten(q,-.13,.13,U-d+.1,O-d-.1,-.85,-.5,m,.02);kasten(q,.1,.36,PLATTE_KONTAKT+.05,PLATTE_KONTAKT+.14,-.16,.1,m,.02);
   const f=new Feder(g,.085,.02,7,110);f.netz.position.set(.27,0,-.02);
   return{mats:[m],setze:p=>{q.position.y=p.hub;const y=PLATTE_KONTAKT+.14+p.hub;f.setze(y,Math.max(.16,-.04-y));}};
  }
- private schluesselrest(pl:boolean){const s=new T.Shape();s.moveTo(-2.7,-2.5);s.lineTo(.7,-2.5);s.lineTo(1.05,-2.2);for(const[x,y]of[[.75,-2.08],[.5,-1.82],[.2,-1.82],[-.05,-2.12],[-.35,-2.12],[-.6,-1.84],[-.9,-1.84],[-1.1,-2],[-1.4,-2],[-1.6,-1.8],[-2.55,-1.8],[-2.68,-1.98],[-2.5,-2.1],[-2.75,-2.3]])s.lineTo(x,y);s.closePath();
+ private schluesselrest(pl:boolean){if(this.s.art.zweireihig){kasten(this.rest,-2.7,.9,BODEN+.12,DECKE-.32,-.6,.5,M.nickel,.05);this.innen.add(this.rest);return;}const s=new T.Shape();s.moveTo(-2.7,-2.5);s.lineTo(.7,-2.5);s.lineTo(1.05,-2.2);for(const[x,y]of[[.75,-2.08],[.5,-1.82],[.2,-1.82],[-.05,-2.12],[-.35,-2.12],[-.6,-1.84],[-.9,-1.84],[-1.1,-2],[-1.4,-2],[-1.6,-1.8],[-2.55,-1.8],[-2.68,-1.98],[-2.5,-2.1],[-2.75,-2.3]])s.lineTo(x,y);s.closePath();
   netz(this.rest,strang(s,.1),M.nickel).position.z=-.13;if(pl)this.rest.position.y=.62;this.innen.add(this.rest);}
  // ---- laufend
  private sichtKey='';

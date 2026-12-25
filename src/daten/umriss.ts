@@ -19,6 +19,8 @@ export function longPairs(v:string):Quad[]{const q:Quad[]=[];for(let i=0;i<260;i
  else{hi=scallop(TEETH[v],d,v==='long'?.2:v[1]==='n'?.26:.15,.1);
   if(v[1]==='n'){const e=v==='snake2'?.75:.7;if(d<e)lo=-.1-.1*Math.sin(Math.PI*d/e)+(1-d/e)*.12;if(d<.14)lo=Math.min(lo,hi-.03);}else hi=Math.max(hi,lo+.02);}
  q.push([x,Math.max(hi,lo+.015),x,lo]);}return q;}
+/** Bohrmulden-Haken von der Seite, Fahne nach oben */
+export const flagPairs=(x:number,l:number):Quad[]=>[[-4.8,.12],[-3.6,.1],[-2.9,.065],[x-.17,.06],[x-.165,l],[x,l]].map(([a,h],i)=>[a,h,a,-Math.min(h,i>2?.06:h)] as Quad);
 /** Umriss mit Spitze bei x≈0…TIP, Schaft auf y=0 */
-export function outline(it:{k:string;v:any}):Quad[]{return it.k==='hook'?hookPairs(it.v,TIP-.1,it.v.run>1?.74:.5,0):it.k==='diamond'?diaPairs(it.v,TIP-.3,it.v.h-.02,0):longPairs(it.v);}
+export function outline(it:{k:string;v:any}):Quad[]{return it.k==='hook'?hookPairs(it.v,TIP-.1,it.v.run>1?.74:.5,0):it.k==='diamond'?diaPairs(it.v,TIP-.3,it.v.h-.02,0):it.k==='flag'?flagPairs(TIP-.1,.62):longPairs(it.v);}
 export function poly(q:Quad[],f:(x:number,y:number)=>string){return[...q.map(p=>f(p[0],p[1])),...[...q].reverse().map(p=>f(p[2],p[3]))].join(' ');}

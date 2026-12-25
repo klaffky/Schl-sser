@@ -1,4 +1,4 @@
-import {hookPairs,diaPairs,longPairs,poly,TIP,type Quad} from '../daten/umriss';
+import {outline,poly,TIP,type Quad} from '../daten/umriss';
 import type {Werkzeug} from '../daten/werkzeuge';
 import type {SchlossId} from '../mechanik/arten';
 import {STIFT_H,stiftUmriss,type StiftArt} from '../daten/stiftform';
@@ -10,7 +10,7 @@ const S:Record<string,string>={
  neu:'<path d="M19 12a7 7 0 1 1-2.200-5.100L19 9M19 4.500V9h-4.500"/>',info:'<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.1"/>',haken:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
  ton:'<path d="M4 10v4h3.500L12 18V6l-4.500 4zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/>',schloss:'<rect x="5" y="11" width="14" height="9.500" rx="1.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'};
 export const symbol=(n:string)=>`<svg viewBox="0 0 24 24" class="sym" aria-hidden="true">${S[n]}</svg>`;
-export function werkzeugUmriss(w:Werkzeug):Quad[]{return w.k==='hook'?hookPairs(w.v,TIP-.1,w.v.run>1?.74:.5,0):w.k==='diamond'?diaPairs(w.v,TIP-.3,w.v.h-.02,0):longPairs(w.v);}
+export function werkzeugUmriss(w:Werkzeug):Quad[]{return outline(w);}
 export function werkzeugBild(w:Werkzeug,len=3.1){if(w.k==='wrench')return'<svg viewBox="0 0 310 120" class="wzb" aria-hidden="true"><path d="M20 96h50q10 0 10-10V48q0-10 10-10h200" fill="none" stroke="currentColor" stroke-width="15"/></svg>';
  if(w.v==='long')len=6;const x0=TIP-len+.15,s=100;return`<svg viewBox="0 0 ${len*s} ${len>4?160:120}" class="wzb" aria-hidden="true"><polygon fill="currentColor" points="${poly(werkzeugUmriss(w),(x,y)=>((Math.max(x,x0)-x0)*s).toFixed(1)+','+((.86-y)*s-(len>4?-10:8)).toFixed(1))}"/></svg>`;}
 /** Umrisse der spielbaren Schlösser */
@@ -19,6 +19,7 @@ export const schlossBild=(id:SchlossId)=>`<svg viewBox="0 0 72 72" class="sb" ar
  rund:'<circle cx="36" cy="36" r="27"/><circle cx="36" cy="43" r="13" class="m"/><path d="M36 35v8l3 2-3 3v5" class="m"/>',
  profil:'<path d="M26 34a14 14 0 1 1 20 0v26a5 5 0 0 1-5 5H31a5 5 0 0 1-5-5z"/><circle cx="36" cy="23" r="8.500" class="m"/><path d="M36 18v10" class="m"/>',
  alltag:'<path d="M23 32V21a13 13 0 0 1 26 0v11" class="dick"/><path d="M16 32h40v26l-6 6H22l-6-6z"/><circle cx="36" cy="48" r="8" class="m"/><path d="M36 43v3l2 2-3 2 2 3" class="m"/>',
+ mulde:'<path d="M26 34a14 14 0 1 1 20 0v26a5 5 0 0 1-5 5H31a5 5 0 0 1-5-5z"/><circle cx="36" cy="23" r="8.500" class="m"/><path d="M31 21h10v4H31z" class="m"/><path d="M33 42h.1M39 46h.1M33 50h.1M39 54h.1" class="m" stroke-width="4" stroke-linecap="round"/>',
  platte:'<circle cx="36" cy="36" r="24"/><circle cx="36" cy="36" r="13" class="m"/><path d="M36 27v18M30 31h12M30 36h12M30 41h12" class="m"/>',
  doppelplatte:'<circle cx="36" cy="36" r="24"/><circle cx="36" cy="36" r="13" class="m"/><path d="M36 25v22M29 29h7M36 33h7M29 38h7M36 43h7" class="m"/>'}[id]}</svg>`;
 const P='<path d="M20 30a13 13 0 1 1 20 0v20a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z"/>',K='<circle cx="30" cy="30" r="25"/><circle cx="30" cy="30" r="15" class="m"/>',Z='<path d="M29 20v5l4 3-4 3 3 3-2 2v5" class="m"/>',BB='<rect x="16" y="6" width="28" height="48" rx="3"/>';

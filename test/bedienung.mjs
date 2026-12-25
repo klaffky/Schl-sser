@@ -33,7 +33,7 @@ if(!teil||teil>='3'){
 // Sicherheitsstifte: langsam heben, falsch gesetzte lösen, gefallene neu setzen
 const ziehe=async(px,cond,ms=7000)=>{const g=await G(),y=g.y+g.height*.5,x=g.x+g.width*.75;await ab(2,x,y);let da=false;for(let k=1;k<=px/2&&!da;k++){await hin(2,x-k*2,y);await w(28);da=await js(cond);}da=da||await bis(cond,ms);await auf(2);return da;};
 const oeffneAlles=async()=>{for(let v=0;v<30&&!(await js('trainer.app.spiel.s.offen'));v++){if(await js('trainer.app.spiel.s.overset')){await druck(22);await bis('!trainer.app.spiel.s.overset');await druck(31);continue;}const[i,falsch]=await js('(()=>{const s=trainer.app.spiel.s,f=s.stifte.findIndex(p=>p.falsch);return f>=0?[f,true]:[s.bindet,false];})()');await zuStift(i);await ziehe(falsch?54:78,falsch?`trainer.app.spiel.s.stifte[${i}].set`:`trainer.app.spiel.s.stifte[${i}].set||trainer.app.spiel.s.stifte[${i}].falsch`,1500);}return js('trainer.app.spiel.s.offen');};
-if(teil!=='4'){
+if(!teil||teil==='3'){
 await js("trainer.app.starte('falseset')");await w(1300);L=await p.locator('.bogen').boundingBox();const k=await js('trainer.app.spiel.diagnose.k');
 pruef('False Set: vier sitzen, eine Spule falsch, Kern gedreht',await js("(()=>{const s=trainer.app.spiel.s;return s.gesetzt===4&&s.falsche===1&&s.kernwinkel*180/Math.PI>4;})()"));
 await zuStift((k+1)%5);await heb(20,'false',500);pruef('sitzender Stift: „locker, keine Feder"',await js("document.getElementById('fahne').textContent==='locker, keine Feder'"));
@@ -41,8 +41,14 @@ await zuStift(k);await heb(20,'false',600);pruef('Spule gefunden: „drückt den
 await ziehe(50,'false',300);pruef('bei 42 hängt sie, mit Hinweis',await js(`trainer.app.spiel.s.stifte[${k}].falsch&&document.getElementById('sagt').textContent.startsWith('Druck leicht lockern')`));
 await ab(1,...ort(42));await druck(32);await zuStift(k);pruef('bei 32 dreht der Kern zurück',await ziehe(54,"document.getElementById('winkel').dataset.r==='-1'"));
 pruef('False Set gelöst und offen',await oeffneAlles());await auf(1);pruef('Auswertung False Set',await p.waitForSelector('.auswertung .haupt',{timeout:6000}).then(()=>1,()=>0));
-}if(teil!=='3'){
+}if(!teil||teil==='4'){
 await js("trainer.app.starte('zu')");await w(1300);L=await p.locator('.bogen').boundingBox();
 for(let r=0;r<3;r++){const q=await js('trainer.app.spiel.diagnose');await zuStift(q.k);if(r===0&&teil==='4'){await heb(100,'false',200);pruef('Hinweis: erst die Ursache nennen',await js("document.getElementById('sagt').textContent.startsWith('Nenne erst')"));}await heb(20,'false',250);await p.tap(`[data-d=${q.s}]`);const dn=await js('trainer.app.spiel.diagnose===null');await ab(1,...ort(42));if(q.s==='overset'){await druck(22);await bis('!trainer.app.spiel.s.overset');}await druck(31);const auf_=await oeffneAlles();await auf(1);pruef(`Alles unten, aber zu, Runde ${r+1}: ${q.s}`,dn&&auf_);if(r<2)await bis('!trainer.app.spiel.s.offen');await w(800);}
-pruef('Auswertung nach drei Runden',await p.waitForSelector('.auswertung',{timeout:6000}).then(()=>1,()=>0));}}
+pruef('Auswertung nach drei Runden',await p.waitForSelector('.auswertung',{timeout:6000}).then(()=>1,()=>0));}
+if(!teil||teil==='5'){
+await js("(()=>{const a=trainer.app;a.d.mischung.mulde='spule1';a.d.n.mulde=6;a.starte('anzeige','mulde')})()");await w(1500);L=await p.locator('.bogen').boundingBox();
+pruef('Bohrmulden: eigener Haken eingelegt, andere ausgeblendet',await js("trainer.app.spiel.wz===12&&[...document.querySelectorAll('#wzliste button')].filter(b=>!b.hidden).length===2"));
+await p.tap('#etuiauf');await w(1200);await p.locator('.etuireihe').nth(3).tap();await w(300);pruef('kurzer Haken wird mit Hinweis abgelehnt',await js("trainer.app.spiel.wz===12&&document.getElementById('sagt').textContent.includes('Querschlitz')"));
+await w(700);await ab(1,...ort(0));await druck(31);pruef('Bohrmulden: beide Reihen gesetzt, offen',await oeffneAlles());await auf(1);pruef('Auswertung Bohrmulden',await p.waitForSelector('.auswertung',{timeout:6000}).then(()=>1,()=>0));
+await js("trainer.app.starte('anzeige','vorhang')");await w(300);pruef('danach wieder kurzer Haken',await js('trainer.app.spiel.wz===3'));}}
 pruef('keine Konsolenfehler',!fehler.length);if(fehler.length)console.log(fehler);await b.close();process.exit(ok?0:1);

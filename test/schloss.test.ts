@@ -1,4 +1,6 @@
 import {describe,expect,it} from 'vitest';
+import {reihe} from '../src/daten/mulde';
+import {WERKZEUGE,MULDENHAKEN,passt} from '../src/daten/werkzeuge';
 import {ARTEN,art} from '../src/mechanik/arten';
 import {Schloss,Stift,zoneVon,zufall,type Ereignis,type Stoerung} from '../src/mechanik/schloss';
 import {STIFTARTEN,stiftUmriss,type StiftArt} from '../src/daten/stiftform';
@@ -82,6 +84,7 @@ describe('Sicherheitsstifte: allgemein',()=>{
  it('Bestückung passt zur Auswahl und wird jedes Mal neu gemischt',()=>{const zahl=(m:any,id:any='rund')=>{const s=new Schloss(art(id),undefined,zufall(9),m),n=new Set<number>(),orte=new Set<string>();for(let k=0;k<40;k++){s.neu();n.add(s.stifte.filter(p=>p.art!=='standard').length);orte.add(s.stifte.map(p=>p.art==='standard'?0:1).join(''));}return{n:[...n].sort(),orte:orte.size};};
   expect(zahl('standard').n).toEqual([0]);expect(zahl('spule1')).toEqual({n:[1],orte:5});expect(zahl('gemischt').n).toEqual([2,3]);expect(zahl('spezial').n).toEqual([5]);expect(zahl('spezial','alltag').n).toEqual([2]);expect(zahl('spezial','platte').n).toEqual([0]);
   const s=new Schloss(art('alltag'),undefined,zufall(2));expect(s.n).toBe(5);expect(s.stifte.filter(p=>p.art==='spule').length).toBe(2);});
+ it('Bohrmulden: versetzte Reihen, nur der eigene Haken passt',()=>{const m=art('mulde');expect([0,1,2,3].map(i=>reihe(i,m))).toEqual([1,-1,1,-1]);expect(reihe(1,art('profil'))).toBe(0);expect(WERKZEUGE.filter(w=>passt(w,m)).map(w=>w.k)).toEqual(['extract','flag']);expect(passt(WERKZEUGE[MULDENHAKEN],art('vorhang'))).toBe(false);const s=new Schloss(m);expect(s.n).toBe(8);for(const p of s.stifte)expect(p.d).toBeGreaterThan(.5);});
  it('jede Art hat eine eigene Form',()=>{const u=STIFTARTEN.map(a=>JSON.stringify(stiftUmriss(a)));expect(new Set(u).size).toBe(4);});
  it('6. jedes zufällig erzeugte Schloss ist lösbar (500 Durchläufe)',()=>{const M=['standard','spule1','gemischt','spezial']as const;for(let k=1;k<=500;k++){const a=ARTEN[k%ARTEN.length],s=new Schloss(a,a.anzahl[k%a.anzahl.length],zufall(k*7919),M[(k/ARTEN.length|0)%4]);let h=0;while(!s.offen&&h++<200){s.druck=30;const f=s.stifte.findIndex(p=>p.falsch);hebe(s,f>=0?f:s.bindet);lauf(s,.1);}expect(s.offen,`Durchlauf ${k}: ${a.id}`).toBe(true);}});
  for(const g of['zurueck','falsch','overset']as Stoerung[])it(`„Alles unten, aber zu": ${g} lässt sich beheben`,()=>{for(let k=1;k<=20;k++){const s=new Schloss(art('rund'),5,zufall(k),'gemischt'),i=s.stelleStoerung(g);lauf(s,.5);expect(s.offen).toBe(false);expect(s.gefuehl(i)).toBe({zurueck:'hakt',falsch:'falsch',overset:'overset'}[g as'falsch']);if(g==='overset'){s.druck=20;lauf(s,.55);}loese(s);expect(s.offen).toBe(true);}});

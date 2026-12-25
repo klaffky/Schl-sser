@@ -1,7 +1,8 @@
-// Die 12 Werkzeuge des Satzes, Texte aus dem ersten Trainer übernommen.
-export type Art='diamond'|'hook'|'rake'|'ball'|'extract'|'wrench';
+// Die 12 Werkzeuge des Satzes, Texte aus dem ersten Trainer übernommen, dazu der Bohrmulden-Haken.
+import type {SchlossArt} from '../mechanik/arten';
+export type Art='diamond'|'hook'|'rake'|'ball'|'extract'|'flag'|'wrench';
 export interface Werkzeug{k:Art;n:string;v:any;lvl:string;use:string;steps:string[];ok:string;err:string;app:string;tol?:number;hit?:[number,number];travel?:number;speed?:number}
-export const FAMILIE:Record<Art,string>={diamond:'Diamant',hook:'Haken',rake:'Harke',ball:'Kugel',extract:'Auszieher',wrench:'Spannhebel'};
+export const FAMILIE:Record<Art,string>={diamond:'Diamant',hook:'Haken',rake:'Harke',ball:'Kugel',extract:'Auszieher',flag:'Bohrmulden',wrench:'Spannhebel'};
 export const WERKZEUGE:Werkzeug[]=[
 {k:'diamond',n:'Kleiner Halbdiamant',v:{h:.3,l:.42},tol:.17,lvl:'mittel',
  use:'Kleine, flache Dreieckspitze für enge Schließkanäle und Stifte, die nur wenig Hub brauchen.',
@@ -62,12 +63,20 @@ export const WERKZEUGE:Werkzeug[]=[
  use:'Schlanke S-Form mit nur einem Bogen. Sie passt in enge Kanäle und kann einzelne Stifte auch gezielt anheben.',
  steps:['Leichten Drehdruck geben.','Bis hinten einführen.','Mit kurzen Zügen harken.','Übrige Stifte mit der Spitze einzeln antippen.'],
  ok:'Ein bis zwei Stifte setzen sich pro Durchgang.',err:'Zu schnell und zu fest ziehen: Gesetzte Stifte fallen zurück oder werden überdrückt.',
- app:'Trifft 1 bis 2 Stifte pro Zug, dafür gut kontrollierbar.'}
+ app:'Trifft 1 bis 2 Stifte pro Zug, dafür gut kontrollierbar.'},
+{k:'flag',n:'Bohrmulden-Haken',v:'flag',speed:.85,lvl:'Spezial',
+ use:'Dünner, gerader Schaft mit einer kleinen Fahne an der Spitze. Gedacht für Schlösser mit flachem Muldenschlüssel, deren Schlitz quer liegt. Er gehört nicht zum üblichen 12er-Satz.',
+ steps:['Spannhebel flach an den Rand des Querschlitzes setzen, damit Platz für den Haken bleibt.','Schaft zwischen den beiden Stiftreihen einführen.','Werkzeug um die eigene Achse drehen, bis die Fahne unter dem Stift steht.','Weiter drehen hebt den Stift. Beim Klick zurückdrehen und den nächsten klemmenden Stift suchen, oft liegt er in der anderen Reihe.'],
+ ok:'Ein feiner, kurzer Klick. Die Stifte sind kleiner als im normalen Zylinder, deshalb ist er leiser.',err:'Wie mit einem normalen Haken von unten hebeln. Der Schaft stößt dann an die Nachbarstifte und verkratzt den Kanal.',
+ app:'Passt nur in das Bohrmuldenschloss. Schieben und heben wie beim kurzen Haken, die Fahne schwenkt von selbst zur richtigen Reihe.'}
 ];
+/** Nummern der Werkzeuge, mit denen ein Schloss beginnt */
+export const HAKEN=3,MULDENHAKEN=12;
+export const passt=(w:Werkzeug,a:SchlossArt)=>w.k==='extract'||(w.k==='flag')===!!a.zweireihig;
 export const SPANNHEBEL:Werkzeug={k:'wrench',v:null,n:'Spannhebel',lvl:'das wichtigste Werkzeug',
  use:'Gibt dem Kern den Drehdruck. Ohne ihn bleibt kein Stift auf der Scherlinie liegen. Du brauchst ihn zu jedem Öffnungswerkzeug, nur nicht zum Auszieher.',
  steps:['Kurzes Ende unten (BoK) oder oben (ToK) in den Schließkanal stecken.','Mit einem Finger in Öffnungsrichtung drücken, nur so stark wie auf ein Blatt Papier.','Druck beim Arbeiten gleichmäßig halten.','Bei einem Overset kurz nachlassen, damit der Stift zurückfällt.'],
  ok:'Genau ein Stift klemmt leicht, die anderen federn weich.',err:'Zu viel Kraft: Alle Stifte klemmen gleichzeitig und nichts lässt sich mehr bewegen.',
  app:'Bogen links mit dem Daumen ziehen. Je mehr Stifte sitzen, desto weniger Druck verträgt der nächste.'};
-export const istEinzel=(w:Werkzeug)=>w.k==='hook'||w.k==='diamond';
+export const istEinzel=(w:Werkzeug)=>w.k==='hook'||w.k==='diamond'||w.k==='flag';
 export const istHarke=(w:Werkzeug)=>w.k==='rake'||w.k==='ball';

@@ -33,7 +33,7 @@ export class Griff{
     else if(achse==='hub'){const h=dx/62*s.hubMass;s.hebe(h>0?h:0);if(dx<2&&Math.abs(dy)>12){s.hebe(null);achse='tief';t0=s.tiefe;y=e.clientY;}}}
    else if(s.harke){s.setzeTiefe(t0+dy/raster);s.hoch=klemm(h0+dx*1.1,0,100);this.weg+=Math.abs(e.clientY-this.zuletzt)/mass();this.zuletzt=e.clientY;if(this.weg>95){this.weg=0;s.zug();}}
    else if(dy<-26){id=-1;this.el.classList.remove('an');s.ziehe();}});
-  for(const n of['pointerup','pointercancel','lostpointercapture']as const)this.el.addEventListener(n,e=>{if(e.pointerId!==id)return;id=-1;this.el.classList.remove('an');if(++this.mal>3)this.el.classList.add('kennt');s.hebe(null);if(s.w.k==='hook')s.setzeTiefe(Math.round(s.tiefe));});}
+  for(const n of['pointerup','pointercancel','lostpointercapture']as const)this.el.addEventListener(n,e=>{if(e.pointerId!==id)return;id=-1;this.el.classList.remove('an');if(++this.mal>3)this.el.classList.add('kennt');s.hebe(null);if(s.rastet)s.setzeTiefe(Math.round(s.tiefe));});}
  private bau(){const s=this.s,a=s.einzel?'einzel':s.harke?'harke':'aus',k=a+s.s.n;if(k===this.art)return;this.art=k;this.mal=0;this.el.classList.remove('kennt');this.n=s.s.n;const svg=$<SVGElement>('svg',this.el),kopf='<path d="M14 170A156 156 0 0 1 170 14V170z" class="grund"/>';
   const kn=(d:string)=>`<g class="kn"><circle r="19" class="knopf"/><path d="${d}" class="pf"/></g>`;
   if(a==='einzel')svg.innerHTML=kopf+Array.from({length:this.n},(_,i)=>{const y=this.y(i),l=Math.max(52,170-Math.sqrt(Math.max(0,140*140-(170-y)**2)));return`<path d="M${l.toFixed(0)} ${y}H146" class="raste" data-r="${i}"/><text x="157" y="${y+5}" data-n="${i}">${i+1}</text>`;}).join('')+`<path d="M146 ${this.y(0)+4}V${this.y(this.n-1)-4}" class="schiene"/>`+kn('M-6-5l-5 5 5 5M6-5l5 5-5 5');

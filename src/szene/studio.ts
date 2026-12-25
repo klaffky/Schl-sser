@@ -4,7 +4,8 @@ import {Pass,FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {M,netz,kasten,dreh,textur,rnd,umgebung,messingDreh,Feder} from './material';
-import {Schloss3D,pinX,type Sicht} from './schloss3d';
+import {Schloss3D,type Sicht} from './schloss3d';
+import {pinX,reihe,ZR} from '../daten/mulde';
 import {Werkzeuge3D,Spannhebel3D} from './werkzeug3d';
 import type {Schloss} from '../mechanik/schloss';
 export type Stufe=0|1|2;                 // 0 sparsam, 1 mittel, 2 hoch
@@ -74,10 +75,12 @@ export class Studio{
   if(this.blick==='arbeit'||this.blick==='stift'){
    if(breit){ppu=Math.min(ppu,this.w/26);mx=this.w*.31;}
    else{const br=W/(x1!-x0!+.1),ho=H/(S.xb+3.75);ppu=Math.min(br,ho);const hoehe=H/ppu;y1=y0!+hoehe;my=oben+H/2;}
-   if(this.blick==='stift'){const px=pinX(this.stift);const cx=.1,cy=px;return{x:cx,y:cy,ppu:ppu*2.1,mx,my,g:.2,n:-.02};}
+   if(this.blick==='stift'){const px=pinX(this.stift,S.s.art);const cx=.1,cy=px;return{x:cx,y:cy,ppu:ppu*2.1,mx,my,g:.2,n:-.02};}
   }
   // False Set: etwas von unten schauen, dann sieht man Kern und Spannhebel drehen
   if(this.blick==='arbeit'&&S.s.falsche)n-=.2;
+  // Zwei Reihen: leicht von der Seite, damit sich vorn und hinten trennen
+  if(this.blick==='arbeit'&&S.s.art.zweireihig)g=.36;
   return{x:(x0!+x1!)/2,y:(y0!+y1!)/2,ppu,mx,my,g,n};
  }
  springe(){this.neu=true;}
@@ -92,8 +95,8 @@ export class Studio{
  bild2d(x:number,y:number,z=0):[number,number]{this.p.set(x,y,z);this.haenge.localToWorld(this.p);this.p.project(this.cam);return[(this.p.x+1)/2*this.w,(1-this.p.y)/2*this.h];}
  raum2d(v:T.Vector3):[number,number]{this.p.copy(v).project(this.cam);return[(this.p.x+1)/2*this.w,(1-this.p.y)/2*this.h];}
  get ppu(){return this.h/(2*TAN*this.ist.d);}
- leuchte(i:number,farbe:number,p:number){this.zeiger.intensity=p;if(p){this.zeiger.color.setHex(farbe);this.zeiger.position.set(pinX(i),-.1,.85);}}
- blitze(i:number,farbe:number){this.blitzT=1;this.blitz.position.set(pinX(i),0,.5);this.blitz.material.color.setHex(farbe);}
+ leuchte(i:number,farbe:number,p:number){this.zeiger.intensity=p;if(p){this.zeiger.color.setHex(farbe);this.zeiger.position.set(pinX(i,this.schloss.s.art),-.1,.85);}}
+ blitze(i:number,farbe:number){this.blitzT=1;this.blitz.position.set(pinX(i,this.schloss.s.art),0,.5+Math.min(0,reihe(i,this.schloss.s.art))*ZR);this.blitz.material.color.setHex(farbe);}
  sicht(v:Sicht){this.schloss.sicht(v,this.stufe>0);}
  rendere(dt:number){
   this.kamera(dt);this.blitzT=Math.max(0,this.blitzT-dt*1.8);this.blitz.visible=this.blitzT>0;this.blitz.material.opacity=this.blitzT*.8;this.blitz.scale.setScalar(.8+(1-this.blitzT)*2.2);

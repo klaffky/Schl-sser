@@ -1,8 +1,8 @@
 import {ARTEN,MISCHUNGEN,art,type Mischung,type SchlossId} from '../mechanik/arten';
 import type {Ereignis,Stoerung} from '../mechanik/schloss';
-import {WERKZEUGE,FAMILIE} from '../daten/werkzeuge';
+import {WERKZEUGE,FAMILIE,MULDENHAKEN,passt} from '../daten/werkzeuge';
 import {Studio} from '../szene/studio';
-import {pinX} from '../szene/schloss3d';
+import {pinX} from '../daten/mulde';
 import {Ton,kannVibrieren} from '../ton/ton';
 import {Spiel,type Ergebnis,type FehlerArt} from '../spiel/spiel';
 import {STUFEN,stufe,vorgabe,FAHNE,BESCHREIBT,ERFOLGE,lade,sichere,zeitText,zeitGenau,bestKey,type StufeId,type Erfolg} from '../spiel/daten';
@@ -32,7 +32,7 @@ export class App{
   this.blatt=new Blatt(this.e.blaetter);this.bogen=new Druckbogen(this.spiel);this.griff=new Griff(this.spiel);this.lupe=new Lupe(this.spiel);this.winkel=new Winkel(this.spiel);this.e.hud.append(this.bogen.el,this.griff.el,this.lupe.el);this.e.mitte.prepend(this.winkel.el);
   this.e.menu.onclick=()=>this.menue();this.e.loesen.onclick=()=>this.spiel.loese();this.e.tasten.onclick=()=>this.spiel.taste_ab();this.e.etuiauf.onclick=()=>this.etui(true);this.e.etuizu.onclick=()=>this.etui(false);
   alle('[data-i]',this.e.wzliste).forEach(b=>b.onclick=()=>{const i=+b.dataset.i!;if(i===this.spiel.wz)this.werkzeugInfo();else this.spiel.waehleWerkzeug(i);});
-  alle('.etuireihe',this.e.etui).forEach(b=>b.onclick=()=>{this.spiel.waehleWerkzeug(+b.dataset.i!);this.etui(false);});
+  alle('.etuireihe',this.e.etui).forEach(b=>b.onclick=()=>{this.etui(false);this.spiel.waehleWerkzeug(+b.dataset.i!);});
   addEventListener('pointerdown',()=>this.ton.wecke(),true);addEventListener('keydown',()=>this.ton.wecke(),true);this.tasten();this.ziehen();
   this.spiel.lade(this.d.schloss,'anzeige');this.stufeWahl=this.d.tutorial?'anzeige':'tutorial';this.zeigeStart();this.werkzeug(false);
  }
@@ -54,7 +54,7 @@ export class App{
   $('[data-los]',st).onclick=()=>this.starte(this.stufeWahl);$('[data-lex]',st).onclick=()=>this.lexikon('schloss');$('[data-ehre]',st).onclick=()=>this.erfolge();const an0=$(`[data-id="${this.d.schloss}"]`,st),ls=$('.schloesser',st);ls.scrollLeft=an0.offsetLeft-ls.clientWidth/2+52;$('[data-opt]',st).onclick=()=>this.optionen();neu();this.neuStart=neu;
  }
  starte(id:StufeId,schloss:SchlossId=this.d.schloss){
-  this.blatt.schliesse(true);if(id==='tutorial')schloss='vorhang';if(id==='falseset')schloss='profil';if((id==='uebung'||id==='zu')&&(art(schloss).familie==='platte'||art(schloss).blickdicht))schloss='vorhang';this.stufeWahl=UEBUNGEN.includes(id)?'anzeige':id;const s=this.spiel;if(UEBUNGEN.includes(id))s.waehleWerkzeug(3);s.lade(schloss,id);s.aktiv=true;s.tiefe=0;this.studio.blick='arbeit';this.e.start.hidden=true;this.e.hud.hidden=false;this.schritt=-1;this.e.karte.hidden=true;this.e.sagt.className='';alle('.hebt',this.e.hud).forEach(e=>e.classList.remove('hebt'));
+  this.blatt.schliesse(true);if(id==='tutorial')schloss='vorhang';if(id==='falseset')schloss='profil';if((id==='uebung'||id==='zu')&&(art(schloss).familie==='platte'||art(schloss).blickdicht))schloss='vorhang';this.stufeWahl=UEBUNGEN.includes(id)?'anzeige':id;const s=this.spiel;s.lade(schloss,id);if(UEBUNGEN.includes(id))s.waehleWerkzeug(s.haken);s.aktiv=true;s.tiefe=0;this.studio.blick='arbeit';this.e.start.hidden=true;this.e.hud.hidden=false;this.schritt=-1;this.e.karte.hidden=true;this.e.sagt.className='';alle('.hebt',this.e.hud).forEach(e=>e.classList.remove('hebt'));
   this.nummern();this.raender();$('.titel b',this.e.hud).textContent=id==='uebung'?'Letzter Stift':id==='zu'?'Unten, aber zu':stufe(id).n;this.werkzeug();
   if(id==='tutorial')this.tutorial();else if(id==='falseset')this.falseSet();else if(id==='uebung'||id==='zu'){this.runden=DIAG[id].map(x=>x[0]).sort(()=>Math.random()-.5);this.runde=0;this.falsch=0;this.naechsteRunde();}
   else if(s.schwer){}
@@ -74,7 +74,7 @@ export class App{
  sagt(t:string,a?:string,immer=false){if(!this.spiel.aktiv||(!this.spiel.text&&!immer))return;const e=this.e.sagt;text(e,t);e.className='da '+(a??'');this.sagtT=a==='schlecht'||immer?4.5:3;}
  private erfolg(x:Erfolg){if(this.spiel.s.offen)return;const e=bau(`<div>${symbol('marke')}<span><small>Auszeichnung</small><b>${x.n}</b></span></div>`);this.e.ehre.append(e);setTimeout(()=>e.classList.add('weg'),3200);setTimeout(()=>e.remove(),3700);}
  private ereignis(e:Ereignis){if(e.typ==='offen'){this.e.karte.hidden=true;this.e.hud.classList.add('offen');}}
- private werkzeug(rollen=true){const i=this.spiel.wz;alle('[data-i]',this.e.wzliste).forEach(b=>{const an=Number(b.dataset.i)===i;b.classList.toggle('an',an);attr(b,'aria-pressed',String(an));if(an&&rollen){const l=this.e.wzliste;l.scrollTo({left:b.offsetLeft-l.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});}});}
+ private werkzeug(rollen=true){const i=this.spiel.wz;alle('[data-i]',this.e.wzliste).forEach(b=>{const an=Number(b.dataset.i)===i;b.hidden=!passt(WERKZEUGE[+b.dataset.i!],this.spiel.s.art);b.classList.toggle('an',an);attr(b,'aria-pressed',String(an));if(an&&rollen){const l=this.e.wzliste;l.scrollTo({left:b.offsetLeft-l.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});}});}
  private etui(auf:boolean,still=false){this.e.etui.hidden=!auf;if(still)return;this.e.hud.hidden=auf;this.studio.blick=auf?'etui':'arbeit';this.etuiT=0;this.raender();alle('.etuireihe',this.e.etui).forEach(b=>b.classList.toggle('an',Number(b.dataset.i)===this.spiel.wz));if(!auf)this.werkzeug();else this.ton.metall();}
  // ---- Blätter
  private menue(){const s=this.spiel;s.aktiv=false;const frei=s.st.id==='frei',w=this.blatt.oeffne('Pause',`<div class="knopfreihe"><button class="haupt" data-a="weiter">Weiter</button><button class="zweit" data-a="neu">${symbol('neu')}Neu mischen</button><button class="zweit" data-a="start">${symbol('schloss')}Schloss wählen</button><button class="zweit breit" data-a="lex">${symbol('buch')}Lexikon</button></div>${this.optHtml(frei)}`,{zu:()=>{if(this.e.start.hidden)s.aktiv=true;}});
@@ -90,7 +90,7 @@ export class App{
  private optionen(){this.optBinden(this.blatt.oeffne('Optionen',this.optHtml(false)));}
  private uebungen(){const w=this.blatt.oeffne('Übungen',`<div class="stufen">${UEBUNGEN.map(id=>`<button data-u="${id}"><b>${stufe(id).n}</b><small>${stufe(id).kurz}</small><em>${symbol('weiter')}</em></button>`).join('')}</div>`);alle('[data-u]',w).forEach(b=>b.onclick=()=>this.starte(b.dataset.u as StufeId));}
  private erfolge(){const d=this.d;this.blatt.oeffne('Erfolge',`<p class="lead">${d.geoeffnet} ${d.geoeffnet===1?'Schloss':'Schlösser'} geöffnet, ${d.klicks} Klicks, ${d.erfolge.length} von ${ERFOLGE.length} Auszeichnungen.</p><ul class="ehren">${ERFOLGE.map(e=>`<li class="${d.erfolge.includes(e.id)?'da':''}">${symbol('marke')}<span><b>${e.n}</b><small>${e.t}</small></span></li>`).join('')}</ul>`,{gross:true});}
- private lexikon(r:string){const war=this.spiel.aktiv,spielt=this.e.start.hidden;this.spiel.aktiv=false;const w=this.blatt.oeffne('Lexikon',lexikonHtml(),{gross:true,klasse:'lexikon',zu:()=>{if(spielt||war)this.spiel.aktiv=true;}});lexikonBinden(w,r,(i,sch)=>{if(sch){this.d.schloss=sch;sichere(this.d);}this.starte('frei');this.spiel.waehleWerkzeug(i);},id=>this.starte(id));}
+ private lexikon(r:string){const war=this.spiel.aktiv,spielt=this.e.start.hidden;this.spiel.aktiv=false;const w=this.blatt.oeffne('Lexikon',lexikonHtml(),{gross:true,klasse:'lexikon',zu:()=>{if(spielt||war)this.spiel.aktiv=true;}});lexikonBinden(w,r,(i,sch)=>{if(!passt(WERKZEUGE[i],art(sch??this.d.schloss)))sch=i===MULDENHAKEN?'mulde':'vorhang';if(sch){this.d.schloss=sch;sichere(this.d);}this.starte('frei');this.spiel.waehleWerkzeug(i);},id=>this.starte(id));}
  private werkzeugInfo(){const w=this.spiel.w;this.spiel.aktiv=false;this.blatt.oeffne(w.n,`<div class="gross-wz">${werkzeugBild(w)}</div><p class="unter">${FAMILIE[w.k]}, ${w.lvl}</p>${werkzeugText(w)}`,{zu:()=>this.spiel.aktiv=true});}
  // ---- Auswertung
  private fertig(r:Ergebnis){
@@ -136,7 +136,7 @@ export class App{
  /** Im Bild: auf einem Stift nach links ziehen hebt ihn, daneben ziehen dreht die Ansicht. */
  private ziehen(){const c=this.studio.r.domElement,s=this.spiel,st=this.studio;let id=-1,x=0,y=0,g=0,n=0,hebt=false,letzt=0;
   c.addEventListener('pointerdown',e=>{if(id>=0||!s.aktiv||st.blick==='etui')return;id=e.pointerId;c.setPointerCapture(id);x=e.clientX;y=e.clientY;g=st.gier;n=st.nick;hebt=false;
-   if(!s.s.offen&&s.einzel){let b=-1,ab=1e9;for(let i=0;i<s.s.n;i++){const[px,py]=st.bild2d(pinX(i),0),d=Math.abs(py-y);if(Math.abs(px-x)<st.ppu*2&&d<ab&&d<st.ppu*.42){ab=d;b=i;}}if(b>=0){hebt=true;s.waehleStift(b);}}
+   if(!s.s.offen&&s.einzel){let b=-1,ab=1e9;for(let i=0;i<s.s.n;i++){const[px,py]=st.bild2d(pinX(i,s.s.art),0),d=Math.abs(py-y);if(Math.abs(px-x)<st.ppu*2&&d<ab&&d<st.ppu*.52*(s.s.art.abstand??.8)){ab=d;b=i;}}if(b>=0){hebt=true;s.waehleStift(b);}}
    if(!hebt&&e.timeStamp-letzt<320){st.gier=st.nick=0;}letzt=e.timeStamp;});
   c.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(hebt)s.hebe((x-e.clientX)/st.ppu);else{st.gier=Math.min(.9,Math.max(-.9,g-(e.clientX-x)*.005));st.nick=Math.min(.6,Math.max(-.6,n+(e.clientY-y)*.004));}});
   for(const k of['pointerup','pointercancel']as const)c.addEventListener(k,e=>{if(e.pointerId!==id)return;id=-1;if(hebt)s.hebe(null);});}
@@ -147,9 +147,9 @@ export class App{
   if(this.e.hud.hidden)return;this.bogen.zeichne();this.griff.zeichne();this.lupe.zeichne(this.d.schnitt&&s.s.art.familie==='stift'&&s.sicht!=='dicht'&&!s.s.offen&&s.einzel&&s.st.id!=='tutorial');this.winkel.zeichne(dt,!s.s.offen&&s.st.id!=='gehoer');this.e.hud.classList.toggle('schwer',s.schwer);
   const S=s.s,uhr=$('.uhr',this.e.hud);text(uhr,zeitText(s.zeit));const frei=!s.schwer&&(s.st.hilfe||s.st.id==='ohne'),ng=s.diagnose?'Übung':frei?`${S.gesetzt} von ${S.n} ${S.art.teil[1]==='Stifte'?'Stiften':'Plättchen'} sitzen`:S.art.name;text($('.titel span',this.e.hud),ng);
   const ox=st.schloss.nummerY,zeigt=s.hilfe,b=S.zone==='richtig'?S.bindet:-1;
-  const ab=Math.abs(st.bild2d(pinX(1),ox,.4)[1]-st.bild2d(pinX(0),ox,.4)[1]);attr(this.e.nummern,'style',`--ns:${Math.round(Math.min(21,Math.max(12,ab*.72)))}px`);
-  this.nr.forEach((e,i)=>{const[x,y]=st.bild2d(pinX(i),ox,.4);e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;const p=S.stifte[i],r=s.text&&!s.diagnose?s.res[i]:undefined;let k='';if(p.over&&(zeigt||r==='overset'))k='over';else if(p.falsch&&(zeigt||r==='falsch'))k='falsch';else if((zeigt||(s.st.id==='ohne'&&!s.schwer))&&p.set||r==='gesetzt')k='sitzt';else if((zeigt&&i===b)||r==='klemmt'||r==='hakt'||r==='locker')k='klemmt';if(i===s.sel&&s.einzel)k+=' ziel';const wort=k.startsWith('over')?'überdrückt':k.startsWith('falsch')?'falsch':k.startsWith('sitzt')?'sitzt':'';if((e.dataset.t??'')!==wort)e.dataset.t=wort;if(e.className!==k)e.className=k;});
-  const f=s.fuehlt,fa=this.e.fahne;if(f&&s.text&&!S.offen){const[x,y]=st.bild2d(pinX(f.i),S.art.familie==='platte'?-3.6:-2.7,.4);text(fa,s.diagnose?BESCHREIBT[f.g]:FAHNE[f.g]);const w=fa.offsetWidth;fa.style.transform=`translate(${Math.min(x,innerWidth-w-6).toFixed(1)}px,${y.toFixed(1)}px) translateY(-50%)`;const c='da '+f.g;if(fa.className!==c)fa.className=c;}else if(fa.className)fa.className='';
+  const ab=Math.abs(st.bild2d(pinX(1,S.art),ox,.4)[1]-st.bild2d(pinX(0,S.art),ox,.4)[1]);attr(this.e.nummern,'style',`--ns:${Math.round(Math.min(21,Math.max(12,ab*.72)))}px`);
+  this.nr.forEach((e,i)=>{const[x,y]=st.bild2d(pinX(i,S.art),ox,.4);e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;const p=S.stifte[i],r=s.text&&!s.diagnose?s.res[i]:undefined;let k='';if(p.over&&(zeigt||r==='overset'))k='over';else if(p.falsch&&(zeigt||r==='falsch'))k='falsch';else if((zeigt||(s.st.id==='ohne'&&!s.schwer))&&p.set||r==='gesetzt')k='sitzt';else if((zeigt&&i===b)||r==='klemmt'||r==='hakt'||r==='locker')k='klemmt';if(i===s.sel&&s.einzel)k+=' ziel';const wort=k.startsWith('over')?'überdrückt':k.startsWith('falsch')?'falsch':k.startsWith('sitzt')?'sitzt':'';if((e.dataset.t??'')!==wort)e.dataset.t=wort;if(e.className!==k)e.className=k;});
+  const f=s.fuehlt,fa=this.e.fahne;if(f&&s.text&&!S.offen){const[x,y]=st.bild2d(pinX(f.i,S.art),S.art.familie==='platte'?-3.6:-2.7,.4);text(fa,s.diagnose?BESCHREIBT[f.g]:FAHNE[f.g]);const w=fa.offsetWidth;fa.style.transform=`translate(${Math.min(x,innerWidth-w-6).toFixed(1)}px,${y.toFixed(1)}px) translateY(-50%)`;const c='da '+f.g;if(fa.className!==c)fa.className=c;}else if(fa.className)fa.className='';
   if(s.st.id==='uebung'||s.st.id==='zu'){const p=this.e.karte.querySelector('[data-pin]');if(p)text(p,`Stift ${s.sel+1}`);if(s.diagnose===null&&!S.offen&&S.gesetzt<S.n-2&&S.zone==='leicht'){this.sagt('Zu weit nachgelassen, zu viele Stifte sind gefallen. Setz sie der Reihe nach neu.','schlecht');}
    if(s.diagnose&&S.zone==='leicht'&&(S.gesetzt<S.n-1||s.diagnose.s==='falsch'&&!S.falsche||s.diagnose.s==='overset'&&!S.overset)){this.naechsteRunde();this.sagt('Zu weit nachgelassen. Die Runde beginnt neu.','schlecht');}}
   if(s.st.id==='falseset'&&s.diagnose&&S.zone==='leicht'&&(!S.falsche||S.gesetzt<S.n-1)){this.falseSet();this.sagt('Zu weit nachgelassen. Die Übung beginnt neu.','schlecht');}
