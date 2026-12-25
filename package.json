@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "webapp": "npm run build && node webapp/bauen.mjs",
     "test": "vitest run",
     "bedienung": "node test/bedienung.mjs"
   },
