@@ -13,3 +13,4 @@ Aufbau: `src/mechanik` Regeln ohne Grafik, `src/szene` 3D, `src/ton` Klang, `src
 
 `npm run webapp` baut die Fassung für GitHub Pages in den Ordner `docs`: dieselbe App mit App-Symbol, Vollbild und Offline-Speicher.
 In den Repo-Einstellungen unter „Pages“ als Quelle „Deploy from a branch“, den Branch und den Ordner `/docs` wählen. Nach jeder Änderung neu bauen und `docs` mit einchecken.
+Steht die Quelle auf `/ (root)`, leitet `index.html` von dort nach `docs/` weiter.
